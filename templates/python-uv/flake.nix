@@ -1,5 +1,5 @@
 {
-  description = "Bhim Plugin S2S Transformer";
+  description = "Python UV template";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
