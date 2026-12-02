@@ -1294,11 +1294,11 @@
         "uv2nix": "uv2nix"
       },
       "locked": {
-        "lastModified": 1790431764,
-        "narHash": "sha256-J0UXD5Sai6KNTa0UjQodhf6y7pjq/5XJ9AiOzuyx4pI=",
+        "lastModified": 1796224769,
+        "narHash": "sha256-Uil1RCIJRV4Dy/+Ua50jWUkhfecedbuKbyNEakW4VSc=",
         "owner": "semi710",
         "repo": "mirror-leech-telegram-bot",
-        "rev": "b2909767d71cbe94f859454ad11f83e4c9d8d730",
+        "rev": "0a8328a9ed9a9022de9833a433a3288e61687fdb",
         "type": "github"
       },
       "original": {
@@ -1316,11 +1316,11 @@
         "treefmt-nix": "treefmt-nix_3"
       },
       "locked": {
-        "lastModified": 1788600140,
-        "narHash": "sha256-f+beg5xo8pfqX68YlMJwievDn1JJ8roQrUln8rGTLAo=",
+        "lastModified": 1796223915,
+        "narHash": "sha256-3SdUngciJp/s6zgvw5XNJ+QG4Uos5Zqq9IAffW4lkZU=",
         "owner": "semi710",
         "repo": "naste",
-        "rev": "01c143df0f6470898de553a6c40dba297bad7908",
+        "rev": "5270abad06057a5956e5c250d09c0072e8f9403f",
         "type": "github"
       },
       "original": {
@@ -1803,11 +1803,11 @@
     },
     "nixpkgs_16": {
       "locked": {
-        "lastModified": 1793977579,
-        "narHash": "sha256-WrSODdZFVIs/Hh2NzC0bY+ROByi0bATg8WfePX8dPj8=",
+        "lastModified": 1796020869,
+        "narHash": "sha256-jUnXp3BS27F5TjsJ9xoY1wd+FWLFX8XU2AI+4c2gSBo=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "4fe25e12eb9f4c744966dd3de5a05246cf098601",
+        "rev": "7687e73ff4391c39d61e37f5628756e47bfb0cdf",
         "type": "github"
       },
       "original": {
@@ -2160,11 +2160,11 @@
         "systems": "systems_6"
       },
       "locked": {
-        "lastModified": 1794943345,
-        "narHash": "sha256-1d33ym1V/UxX9pcNbrpG0/P8riFHE8VuVAc3T8WN52I=",
+        "lastModified": 1796144338,
+        "narHash": "sha256-4gPWTIkBtpaCcMT4cdCvWtgMEJ0x4HTLpZMoA9AnIoA=",
         "owner": "nix-community",
         "repo": "nixvim",
-        "rev": "b67578f451bd779e79ec42f8153a403421a4b266",
+        "rev": "7d41d2cb455a3f1426e36339832b032731ef7d8b",
         "type": "github"
       },
       "original": {
@@ -2210,11 +2210,11 @@
         "vellum": "vellum"
       },
       "locked": {
-        "lastModified": 1796020815,
-        "narHash": "sha256-+bXpCoUBalvvtiRNrxD7PQPIMBw0SAR5nSrLuYoYZ6E=",
+        "lastModified": 1796224753,
+        "narHash": "sha256-X151ltbaeZ7B5TJpQMhRubXbPg/x32fAjUH/QVjaJ5g=",
         "owner": "semi710",
         "repo": "nvix",
-        "rev": "dc775f847facfd438d0e496ddd6a8a948653a895",
+        "rev": "6c3244e0891c362e28b69e62b7add2db4bb6278f",
         "type": "github"
       },
       "original": {
