@@ -49,23 +49,62 @@ in
   };
 
   # CLI proxy toggle: curl/git/etc don't understand PAC files, so they need
-  # env vars to use mihomo. proxy_on sets them (current shell only),
-  # proxy_off clears. Matches vpn-split enable/disable lifecycle.
+  # env vars to use mihomo. Lives here (not the shared shell module) because
+  # only this host has vpn-split. Fresh processes only - a running opencode
+  # daemon keeps its own env. 7890 matches MIXED_PORT in packages/vpn-split.nix
+  # psmitm: prompt_security agent-traffic inspection (separate concern from
+  # routing); localhost stays direct so agent<->daemon sockets aren't
+  # intercepted; NODE_EXTRA_CA_CERTS makes node/bun trust the re-signed TLS.
   programs.zsh.initContent = lib.mkAfter ''
-    proxy_on() {
-      export http_proxy="http://127.0.0.1:7890"
-      export https_proxy="http://127.0.0.1:7890"
-      export all_proxy="http://127.0.0.1:7890"
-      export HTTP_PROXY="$http_proxy"
-      export HTTPS_PROXY="$https_proxy"
-      export ALL_PROXY="$all_proxy"
-      export no_proxy="$(vpn-split no-proxy)"
-      export NO_PROXY="$no_proxy"
-      echo "CLI proxy ON (mihomo 127.0.0.1:7890) - bypassing: $no_proxy"
+    proxy() {
+      case "''${1:-on}" in
+        on)
+          if ! vpn-split status 2>/dev/null | grep -q "mihomo: running"; then
+            echo "proxy: mihomo not running - use: vpn-split enable" >&2
+            return 1
+          fi
+          export http_proxy="http://127.0.0.1:7890"
+          export https_proxy="http://127.0.0.1:7890"
+          export all_proxy="http://127.0.0.1:7890"
+          export HTTP_PROXY="$http_proxy"
+          export HTTPS_PROXY="$https_proxy"
+          export ALL_PROXY="$all_proxy"
+          export no_proxy="$(vpn-split no-proxy)"
+          export NO_PROXY="$no_proxy"
+          echo "proxy: on (mihomo 127.0.0.1:7890) - bypassing: $no_proxy"
+          ;;
+        off)
+          unset http_proxy https_proxy all_proxy HTTP_PROXY HTTPS_PROXY ALL_PROXY no_proxy NO_PROXY
+          echo "proxy: off"
+          ;;
+        *)
+          echo "usage: proxy [on|off]" >&2
+          return 1
+          ;;
+      esac
     }
-    proxy_off() {
-      unset http_proxy https_proxy all_proxy HTTP_PROXY HTTPS_PROXY ALL_PROXY no_proxy NO_PROXY
-      echo "CLI proxy OFF"
+
+    psmitm() {
+      case "''${1:-on}" in
+        on)
+          export HTTP_PROXY="http://127.0.0.1:3636"
+          export HTTPS_PROXY="http://127.0.0.1:3636"
+          export http_proxy="http://127.0.0.1:3636"
+          export https_proxy="http://127.0.0.1:3636"
+          export NO_PROXY="127.0.0.1,localhost,::1"
+          export no_proxy="127.0.0.1,localhost,::1"
+          export NODE_EXTRA_CA_CERTS="/Users/Shared/.prompt_security/.certs/mitmproxy-ca-cert.pem"
+          echo "psmitm: prompt_security mitm on (:3636, localhost direct) - psmitm off to reset"
+          ;;
+        off)
+          unset HTTP_PROXY HTTPS_PROXY http_proxy https_proxy NO_PROXY no_proxy NODE_EXTRA_CA_CERTS
+          echo "psmitm: off"
+          ;;
+        *)
+          echo "usage: psmitm [on|off]" >&2
+          return 1
+          ;;
+      esac
     }
   '';
 
