@@ -11,6 +11,7 @@
     enable = true;
     port = 8080;
     openFirewall = false;
+    storageLimit = 50 * 1024 * 1024 * 1024; # 50 GB
   };
 
   sops.secrets."naste/user" = {

@@ -21,6 +21,7 @@ services.naste-server = {
   enable = true;
   port = 8080;
   openFirewall = false;  # Caddy proxies
+  storageLimit = 50 * 1024 * 1024 * 1024;  # 50 GB, oldest pastes evicted when exceeded
   private.userFile = config.sops.secrets."naste/user".path;
   private.passFile = config.sops.secrets."naste/pass".path;
 };
