@@ -54,6 +54,12 @@
     # read-only store symlinks and fail
     s-ai.inputs.workmux.follows = "workmux";
 
+    # pryto - paper-only Hyperliquid research platform (PRIVATE repo;
+    # fetched over SSH - nikhil's key authenticates as semi710 on the
+    # machines that build). Bump with: `nix flake update pryto`.
+    pryto.url = "git+ssh://git@github.com/semi710/pryto";
+    pryto.inputs.nixpkgs.follows = "nixpkgs";
+
     # Understand Anything - codebase-to-knowledge-graph skills (/understand*).
     # Skills are markdown + scripts; the dashboard ships as a prebuilt npx
     # tarball, so the read-only store checkout works as plugin root.
