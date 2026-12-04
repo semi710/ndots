@@ -21,6 +21,12 @@
     # test a specific branch/commit before bumping the lock
     # package = flake.inputs.pryto.packages.aarch64-linux.pryto;
 
+    dashboard = {
+      enable = true;
+      # port 8420, bound everywhere but firewalled to tailscale0 only;
+      # visit http://bbox:8420 (or the tailscale IP) from the tailnet
+    };
+
     settings = {
       # optional external alerting: set webhookUrlEnv + environmentFile
       # (sops) once a receiver exists; until then alerts go to the log
