@@ -9,11 +9,19 @@
 # Runbook: the pryto repo's context/operations/paper-trading-runbook.md
 # (also installed in the package under share/doc/pryto/runbook.md).
 {
+  config,
   flake,
   ...
 }:
 {
   imports = [ flake.inputs.pryto.nixosModules.pryto ];
+
+  # dashboard password: add to secrets/server.yaml with
+  #   sops --set '["pryto/dashboard-password"] "your-password"' secrets/server.yaml
+  sops.secrets."pryto/dashboard-password" = {
+    owner = "pryto";
+    sopsFile = "${flake}/secrets/server.yaml";
+  };
 
   services.pryto = {
     enable = true;
@@ -24,7 +32,9 @@
     dashboard = {
       enable = true;
       # port 8420, bound everywhere but firewalled to tailscale0 only;
-      # visit http://bbox:8420 (or the tailscale IP) from the tailnet
+      # visit http://bbox:8420 (or the tailscale IP) from the tailnet,
+      # user "pryto" + the sops password
+      basicAuthPasswordFile = config.sops.secrets."pryto/dashboard-password".path;
     };
 
     settings = {
