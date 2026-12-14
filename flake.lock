@@ -1259,11 +1259,11 @@
         "nixpkgs": "nixpkgs_4"
       },
       "locked": {
-        "lastModified": 1795188637,
-        "narHash": "sha256-1oqo4NNvBcGIpRz5ATuzUarDgmA1RkL3e/6YJMypx3k=",
+        "lastModified": 1797155952,
+        "narHash": "sha256-I/pOwdDKzwP6sfWQaJsoW7yRV4zYbMJQmcRIF/uy4Ro=",
         "owner": "KiwiCanopy",
         "repo": "nix",
-        "rev": "6f96bd7b6dc13fe71bd4163bac996969665c8d0c",
+        "rev": "5331444bbb992e11d46b3bbdca8a76f3d8450e68",
         "type": "github"
       },
       "original": {
@@ -2360,11 +2360,11 @@
         "treefmt-nix": "treefmt-nix_6"
       },
       "locked": {
-        "lastModified": 1796369559,
-        "narHash": "sha256-sdcgFwwpNLFtvXUC6bL95RF9Fhcs0dCySiz12xfVRpI=",
+        "lastModified": 1797234366,
+        "narHash": "sha256-0D2OM34xtL2/8XNMMWhD5lTMMUxjd452HYL3yGg6eiY=",
         "ref": "refs/heads/master",
-        "rev": "7187071d5cfaaf6f1b703ad254a53c0a644c4d5a",
-        "revCount": 41,
+        "rev": "b20633abf8f5599ab42dcf51b5cfa5f817c8515a",
+        "revCount": 42,
         "type": "git",
         "url": "ssh://git@github.com/semi710/pryto"
       },
