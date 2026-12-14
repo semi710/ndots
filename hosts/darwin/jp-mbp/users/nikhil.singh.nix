@@ -148,6 +148,7 @@ in
   };
 
   home.packages = with pkgs; [
+    iina
     sklauncher-beta
     vpn-split
     # bb wrapper mirrors hosts/nixos/common/workstation.nix, so bb works the
@@ -325,6 +326,35 @@ in
 
   # Safari & system default search engine
   targets.darwin.search = "DuckDuckGo";
+
+  # IINA shares programs.mpv: ~/.config/mpv/mpv.conf is read directly via
+  # useUserDefinedConfDir below, so nix mpv config changes hit both players.
+  # IINA forces vo=libmpv after mpv init, so vo=gpu-next is ignored there.
+  # Bindings can't ride along in mpv.conf (IINA forces input-conf to its
+  # preset), so the preset is stock IINA bindings + vim keys from
+  # programs.mpv.bindings. Baseline snapshotted from
+  # iina/config/iina-default-input.conf (edit via nix only - GUI edits to the
+  # preset would drift against home-manager on next activation).
+  home.file."Library/Application Support/com.colliderli.iina/input_conf/nikhil.conf".text =
+    builtins.readFile ./iina-default-input.conf
+    + "\n"
+    + lib.concatStringsSep "\n" (
+      lib.mapAttrsToList (key: action: "${key} ${action}") config.programs.mpv.bindings
+    )
+    + "\n";
+
+  targets.darwin.defaults."com.colliderli.iina" = {
+    currentInputConfigName = "nikhil";
+    # useUserDefinedConfDir is gated behind IINA's "advanced settings"
+    enableAdvancedSettings = true;
+    useUserDefinedConfDir = true;
+    userDefinedConfDir = "~/.config/mpv/";
+    # mpv's keepaspect-window=no (in the shared mpv.conf) doesn't reach IINA:
+    # it renders via vo=libmpv and manages its NSWindow itself, so the free
+    # resize needs IINA's own aspect unlock (video still letterboxes via
+    # keepaspect, which IINA forces)
+    unlockWindowAspectRatio = true;
+  };
 
   targets.darwin.defaults."com.apple.Safari" = {
     AutoOpenSafeDownloads = false;
