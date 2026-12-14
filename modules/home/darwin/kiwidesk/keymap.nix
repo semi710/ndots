@@ -28,26 +28,9 @@ let
     entries:
     lib.concatStringsSep "
 " (lib.mapAttrsToList (k: v: ''["${k}"] = function() ${v} end,'') entries);
-  # move the focused window to the next/prev Space on the focused
-  # screen: no relative-space verb exists, so compute the neighbour
-  # from get_state and call move_to_space_and_follow (jq negative
-  # indices wrap prev from the first Space)
-  moveSpace =
-    step:
-    ''KiwiDesk.exec([[sh -c 'k=${config.programs.kiwidesk.package}/bin/kiwidesk; j=${lib.getExe pkgs.jq}; s=$($k get_state) && w=$($k list_windows) && c=$(printf "%s" "$w" | $j -r "([.[] | select(.focused)][0].space_id) // empty") && [ -n "$c" ] || c=$(printf "%s" "$s" | $j -r .active_space) && n=$(printf "%s" "$s" | $j -r --arg c "$c" ".spaces | map(.id) as \$i | (\$i | index(\$c)) as \$x | \$i[((\$x ${step}) % (\$i|length))]") && $k move_to_space_and_follow "$n"']])'';
   # 5.0 added move_to_display_last_and_follow: proper "send window to the
   # other screen and follow" replaces the desktop 1<->2 toggle hack
   moveDisplay = "KiwiDesk.move_to_display_last_and_follow()";
-
-  # delete the focused Space only when it has no windows; lands on the
-  # history-back Space after. Silent no-op when the Space still has
-  # windows, so nothing is lost by a stray shift+D
-  deleteSpace = ''KiwiDesk.exec([[sh -c 'k=${config.programs.kiwidesk.package}/bin/kiwidesk; j=${lib.getExe pkgs.jq}; s=$($k get_state) && a=$(printf "%s" "$s" | $j -r .active_space) && w=$(printf "%s" "$s" | $j -r --arg a "$a" ".spaces[] | select(.id == \$a) | .windows | length") && [ "$w" = "0" ] && $k delete_space "$a" && $k focus_space_back']])'';
-
-  # mod+m: cycle bsp<->monocle, gap follows the mode - monocle
-  # edge-to-edge, bsp back to the global 10 (no clear verb for
-  # set_gap_override, so both directions are written)
-  cycleModeGap = ''KiwiDesk.exec([[sh -c 'k=${config.programs.kiwidesk.package}/bin/kiwidesk; j=${lib.getExe pkgs.jq}; $k cycle_mode && s=$($k get_state) && a=$(printf "%s" "$s" | $j -r .active_space) && m=$(printf "%s" "$s" | $j -r --arg a "$a" ".spaces[] | select(.id == \$a) | .mode") && g=0 && [ "$m" = "bsp" ] && g=10; $k set_gap_override "$a" "$g"']])'';
 
   # kbd backlight step; clamped 0..1 so a press at 0 never feeds kblight a negative
   kbStep =
@@ -78,8 +61,10 @@ let
       -- the mod+s picker panel
       KiwiDesk.set_mode_cycle({ "bsp", "monocle" })
       KiwiDesk.set_mode_cue(false)
-      -- bsp keeps the stock 10pt gaps; mod+m zeroes them for monocle
+      -- bsp keeps the stock 10pt gaps; monocle maximizes its
+      -- windows edge-to-edge (below), so no gap juggling on mod+m
       KiwiDesk.set_gap_global(10)
+      monocle.set_maximize_windows(true)
       -- Space switches: instant, nothing drawn over the windows
       KiwiDesk.set_space_transition("none")
       KiwiDesk.set_space_scroll_transition("none")
@@ -144,6 +129,7 @@ let
         "com.apple.ScreenSharing",
         "com.apple.ScreenContinuity",
         "io.mpv",
+        "com.colliderli.iina",
         "net.whatsapp.WhatsApp",
         "com.sertacozercan.Kaset",
         "com.openai.chat",
@@ -155,6 +141,52 @@ let
         "org.pqrs.Karabiner-Elements",
       }
 
+      -- mod+shift+n/p: move the focused window to the next/prev Space
+      -- on its screen and follow. get_state answers a plain Lua table
+      -- now, so the old sh+jq neighbour computation is gone; the row
+      -- is the active Space's own screen (and area, on a split one),
+      -- wrapping the way focus_space_next does
+      local function move_space(step)
+        local s = KiwiDesk.get_state()
+        local cur
+        for _, sp in ipairs(s.spaces) do
+          if sp.id == s.active_space then cur = sp end
+        end
+        if cur == nil then return end
+        local row = {}
+        for _, sp in ipairs(s.spaces) do
+          if sp.display == cur.display and sp.area == cur.area then
+            row[#row + 1] = sp
+          end
+        end
+        local idx
+        for i, sp in ipairs(row) do
+          if sp.id == cur.id then idx = i end
+        end
+        if idx == nil then return end
+        local target = row[((idx - 1 + step) % #row) + 1]
+        if target.id ~= cur.id then
+          KiwiDesk.move_to_space_and_follow(target.id)
+        end
+      end
+
+      -- special layer shift+D: delete the focused Space only when it
+      -- has no windows; lands on the history-back Space after. 6.x
+      -- delete_space rehomes windows to the fallback Space, but the
+      -- empty-guard keeps a stray shift+D from scattering them
+      local function delete_space_if_empty()
+        local s = KiwiDesk.get_state()
+        for _, sp in ipairs(s.spaces) do
+          if sp.id == s.active_space then
+            if #sp.windows == 0 then
+              KiwiDesk.delete_space(sp.id)
+              KiwiDesk.focus_space_back()
+            end
+            return
+          end
+        end
+      end
+
       -- mod chord: focus, move, launch, spaces, bars, pockets, layers
       ${binds "${mod}+" {
         h = ''KiwiDesk.focus("left")'';
@@ -165,8 +197,9 @@ let
         n = "KiwiDesk.focus_space_next()";
         p = "KiwiDesk.focus_space_previous()";
         "0" = "KiwiDesk.focus_space_back()";
+        z = "KiwiDesk.undo_layout()";
         space = "KiwiDesk.focus_display_last()";
-        m = cycleModeGap;
+        m = "KiwiDesk.cycle_mode()";
         s = ''kiwihub.show("view")'';
         o = ''kiwihub.show("windows")'';
         slash = ''kiwihub.show("windows")'';
@@ -187,8 +220,10 @@ let
         m = "KiwiDesk.toggle_maximized()";
         v = "kiwivision.toggle()";
         apostrophe = "KiwiDesk.toggle_pocket_window()";
-        n = moveSpace " + 1";
-        p = moveSpace " - 1";
+        z = "KiwiDesk.redo_layout()";
+        "0" = "KiwiDesk.focus_space_forward()";
+        n = "move_space(1)";
+        p = "move_space(-1)";
         space = moveDisplay;
       }}
 
@@ -223,7 +258,7 @@ let
         # the only entry point: mod+; then d
         d = ''kiwihub.show("desktops"); ${layerOff}'';
         # shift+D deletes the focused Space when it has no windows
-        "shift+d" = "${deleteSpace}; ${layerOff}";
+        "shift+d" = "delete_space_if_empty(); ${layerOff}";
         c = "KiwiDesk.center_floating()";
         # the list's bare up/down/Return/Esc need the default layer
         p = "pocket.toggle_list(); ${layerOff}";
@@ -242,7 +277,8 @@ let
       gesture.bind("drag", "${mod}", "move")
       gesture.bind("drag", "${mod}+shift", "resize")
       gesture.bind("swipe3", "${mod}", "focus")
-      gesture.bind("tap3", "", "last_space")
+      -- taps bind Lua since 6.x, not action names
+      gesture.bind("tap3", "", function() KiwiDesk.focus_space_last() end)
     '';
 
 in
@@ -254,8 +290,9 @@ in
       description = ''
         The yabai/skhd-parity keymap: ctrl+opt+cmd chords (caps
         via the Hyperkey app), hjkl focus, shift+hjkl swap, 1-9
-        spaces, n/p cycle, 0 history-back, space toggles displays,
-        q closes, m cycles bsp/monocle (monocle gaps 0), s the view
+        spaces, n/p cycle, 0 history-back (shift+0 forward), space
+        toggles displays, q closes, z/shift+z undo/redo layout, m
+        cycles bsp/monocle (monocle edge-to-edge), s the view
         picker, o the window switcher, ; the special layer (resize, nudge,
         center, ,/. (</>) kbd backlight, p the pocket list), shift+f/a/m/v float/sticky/maximize/vision,
         g/b the bars, ' pocket, / the window
