@@ -134,16 +134,16 @@ in
       };
       git_status = {
         format = "(:[$all_status$ahead_behind]($style)) ";
-        conflicted = ''\[ [$count](bright-white bold)\]'';
-        ahead = ''\[[ ](bright-blue)[$count](bright-white bold)\]'';
-        behind = ''\[[ ](white)[$count](bright-white bold)\]'';
-        diverged = ''\[[ ](purple)|[ 󱡷 ](bright-blue)[$ahead_count](bright-white bold)[ 󱡷 ](white)[$behind_count](bright-white)\]'';
-        untracked = ''\[ [$count](bright-white bold)\]'';
-        stashed = ''\[[󰃖 ](yellow) [$count](bright-white bold)\]'';
-        modified = ''\[[ ](bright-yellow)[$count](bright-white bold)\]'';
-        staged = ''\[[✓ ](bright-green)[$count](bright-white bold)\]'';
-        renamed = ''\[[ ](bright-cyan) [$count](bright-white bold)\]'';
-        deleted = ''\[ [$count](bright-white bold)\]'';
+        conflicted = ''\[≠ [$count](bright-white bold)\]'';
+        ahead = ''\[[⇡](bright-blue)[$count](bright-white bold)\]'';
+        behind = ''\[[⇣](white)[$count](bright-white bold)\]'';
+        diverged = ''\[[⇕](purple)[⇡ ](bright-blue)[$ahead_count](bright-white bold)[⇣ ](white)[$behind_count](bright-white)\]'';
+        untracked = ''\[? [$count](bright-white bold)\]'';
+        stashed = ''\[[\$](yellow)[$count](bright-white bold)\]'';
+        modified = ''\[[!](bright-yellow)[$count](bright-white bold)\]'';
+        staged = ''\[[+](bright-green)[$count](bright-white bold)\]'';
+        renamed = ''\[[»](bright-cyan) [$count](bright-white bold)\]'';
+        deleted = ''\[[✘](red)[$count](bright-white bold)\]'';
       };
 
       custom.git_line_break = {
