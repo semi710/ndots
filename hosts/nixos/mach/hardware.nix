@@ -23,12 +23,15 @@ in
   boot = {
     kernelPackages = pkgs.cachyosKernels.linuxPackages-cachyos-latest;
     kernelParams = [
+      # internal keyboard matrix is dying: random ghost keypresses.
+      # i8042.nokbd keeps the i8042 driver off the PS/2 kbd port so
+      # atkbd never binds - an external USB keyboard is required
+      "i8042.nokbd"
       "amdgpu.runpm=0"
       "amdgpu.cik_support=1"
       "radeon.cik_support=0"
       "amdgpu.ppfeaturemask=0xffffffff"
       "usbcore.autosuspend=-1"
-      "amdgpu"
     ];
     # kernelPackages = pkgs.linuxPackages_cachyos-lto;
     extraModprobeConfig = "options i915 enable_guc=2";
