@@ -13,6 +13,7 @@ Home-manager modules live in `modules/home/`. Each is exposed as `flake.homeModu
 | [browser](#browser) | `homeModules.browser` | Zen browser (base, extensions, keymaps, search) |
 | [terminal](#terminal) | `homeModules.terminal` | kitty terminal |
 | [hyprland](#hyprland) | `homeModules.hyprland` | Hyprland home config, rofi, hypridle, hyprlock, keymaps |
+| [noctalia](#noctalia) | `homeModules.noctalia` | Umbriel keybinds mirroring KiwiDesk, shell settings |
 | [darwin](#darwin) | `homeModules.darwin` | aerospace, karabiner, hammerspoon, jankyborders, kiwidesk |
 | [stylix](#stylix) | `homeModules.stylix` | Stylix theming (config + cli-only mode) |
 | [packages](#packagesnix) | `homeModules.packages` | GUI packages + nixcord (not meant for external use) |
@@ -433,6 +434,37 @@ Rofi launcher (Wayland) with stylix-disabled theme, vim keys (Ctrl+hjkl). Keymap
   ndots.hyprland.monitor.primary = "DP-1";
 }
 ```
+
+---
+
+## noctalia
+
+Umbriel keybinds and Noctalia shell settings for the
+[nixos noctalia module](./nixos.md#noctalia). Import via
+`homeModules.noctalia` (the nixos module already adds it to
+`home-manager.sharedModules`).
+
+Keybind philosophy: every bind rides the `Ctrl+Alt+Super` hyper chord - keyd
+makes capslock that chord, so the ZMK keyboard's chords and the darwin KiwiDesk
+`ctrl+opt+cmd` land identically on all machines. Bare Super opens the launcher
+(modifier-only binds can't fire from keyd's layer).
+
+| Chord | Action |
+|---|---|
+| `hyper+Return/Q/Escape` | kitty / close window / session quit |
+| `hyper+hjkl`, `hyper+shift+hjkl` | focus / swap |
+| `hyper+n/p`, `hyper+0`, `hyper+space` | workspace next/prev, history back, output focus |
+| `hyper+1..9`, `hyper+shift+1..9` | switch workspace / move window there |
+| `hyper+m` | maximize to edges (the KiwiDesk monocle feel - Umbriel has no monocle layout) |
+| `hyper+shift+m` | cycle dwindle ↔ master layouts |
+| `hyper+f/a`, `hyper+'` | float / pin / scratchpad |
+| `hyper+s`, `hyper+o` | workspace overview / window spread |
+| `hyper+/`, `hyper+?` | noctalia window switcher (grid, MRU) / keybind cheatsheet |
+| `Super` | launcher |
+
+Noctalia-side settings here are only the window switcher (grid + MRU); the
+theme is stylix's (base16 palette via its `noctalia` target) - everything else
+lives in the shell's runtime settings.
 
 ---
 

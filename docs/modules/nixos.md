@@ -16,6 +16,7 @@ NixOS system modules live in `modules/nixos/`. Each is exposed as `flake.nixosMo
 | [stylix](#stylixnix) | `nixosModules.stylix` | Stylix theming wiring |
 | [hardware](#hardware) | `nixosModules.hardware` | Audio (pipewire), bluetooth, touchpad |
 | [hyprland](#hyprland) | `nixosModules.hyprland` | Hyprland window manager + home imports |
+| [noctalia](#noctalia) | `nixosModules.noctalia` | Umbriel + Noctalia shell desktop, greeter, Luciole, keyd |
 | [juspay](#juspay) | `nixosModules.juspay` | Juspay workspace config (openssh, docker, postgres) |
 | [minecraft](#minecraft) | `nixosModules.minecraft` | Minecraft Paper server + plugins |
 
@@ -349,6 +350,44 @@ Injects Stylix-themed rofi clients/menus (from the `utils` flake) and patches Ma
   # This pulls in the full desktop: Hyprland + all home modules above
 }
 ```
+
+---
+
+## noctalia
+
+The [Noctalia family](https://noctalia.dev) desktop: Umbriel compositor, Noctalia
+shell, Luciole file manager, and the Noctalia greetd greeter - one palette, one
+theme (stylix owns the shell's palette via its `noctalia` target). Import via
+`flake.nixosModules.noctalia`.
+
+```nix
+{ flake, ... }: {
+  imports = [ flake.nixosModules.noctalia ];
+}
+```
+
+Wires:
+
+- `inputs.umbriel.nixosModules` - compositor, session registration,
+  xdg-desktop-portal-umbriel
+- `inputs.luciole.nixosModules` - files app, `FileChooser` portal (gtk fallback)
+- `inputs.noctalia-greeter.nixosModules` - greetd + themed login; palette and
+  wallpaper sync from the shell's settings without a polkit prompt
+  (`passwordless-sync-users`)
+- `services.keyd` - capslock → Ctrl+Alt+Super while held, Esc on tap; every
+  keybind rides that chord (the KiwiDesk `ctrl+opt+cmd` twin)
+- PipeWire + rtkit (audio), gnome-keyring + PAM on `login`/`greetd` (secrets)
+- NetworkManager, bluetooth, upower, power-profiles-daemon (noctalia's
+  recommended services)
+- `noctalia.cachix.org` substituter (scoped here, not in the global
+  [caches](../memory/decisions.md#noctalia-and-umbriel-pin-the-cachix-branches))
+
+Upstream notes: the shell package is pinned to nixpkgs `noctalia` (5.5.x, on
+cache.nixos.org) while `noctalia.cachix.org` evicts prebuilts; the flake inputs
+track the `cachix` branches (latest CI-cached commit).
+
+Home side: [homeModules.noctalia](../modules/home.md#noctalia) - Umbriel
+keybinds mirroring the darwin KiwiDesk keymap.
 
 ---
 

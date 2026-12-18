@@ -13,7 +13,7 @@ in
     (lib.mkAliasOptionModule [ "hm" ] [ "home-manager" "users" me.username ])
     flake.nixosModules.default
     flake.nixosModules.hardware
-    # flake.nixosModules.hyprland # Includes all other home manager modules
+    flake.nixosModules.noctalia # Umbriel compositor + Noctalia shell desktop
     flake.nixosModules.filebrowser
     flake.nixosModules.beszel
     flake.nixosModules.tailscale

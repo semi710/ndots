@@ -35,6 +35,7 @@ Declarative NixOS + nix-darwin configuration with self-hosted services, monitori
 - Architecture docs expanded with nix-wire, overlays, packages, justfile, .sops.yaml
 - obox services restructured into `hosts/nixos/obox/services/` dir
 - obox uses nix-wire `autoImport` for host files + services dir
+- Noctalia desktop on mach: Umbriel + shell + Luciole + greetd greeter, keyd hyper chord, PipeWire, gnome-keyring, stylix-themed
 
 ### Deferred
 - Excalidraw (docker + room server) - deferred, not deployed
@@ -43,8 +44,8 @@ Declarative NixOS + nix-darwin configuration with self-hosted services, monitori
 ## Architecture Summary
 
 - `flake.nix` → `nix-wire.mkFlake` auto-wires modules + hosts from directories
-- `modules/nixos/` → `nixosModules.*` (default, beszel, filebrowser, virtualisation, tailscale, intel, stylix, hardware, hyprland, juspay, minecraft)
-- `modules/home/` → `homeModules.*` (default, shell, editor, ai, browser, terminal, hyprland, darwin, stylix, + standalone modules)
+- `modules/nixos/` → `nixosModules.*` (default, beszel, filebrowser, virtualisation, tailscale, intel, stylix, hardware, hyprland, noctalia, juspay, minecraft)
+- `modules/home/` → `homeModules.*` (default, shell, editor, ai, browser, terminal, hyprland, noctalia, darwin, stylix, + standalone modules)
 - `modules/darwin/` → `darwinModules.*` (default, settings, yabai, brew, stylix, sharedModules)
 - `modules/flake/nix/` → `flakeModules.nix` (nix package, gc, registry, caches)
 - `packages/` → auto-discovered, exposed via overlay as `pkgs.<name>`
@@ -62,6 +63,8 @@ Declarative NixOS + nix-darwin configuration with self-hosted services, monitori
 - Stirling PDF env-based admin only works on first boot with empty DB
 - Beszel agent needs to run as user for rootless Docker (0700 on `/run/user/<uid>/`)
 - AMD GPU bug: SKIP_GPU=true on mach (beszel issue #1799)
+- cachyos kernel drv has three outputs (`out`, `dev`, `modules`) - pre-seeding only out+dev still rebuilds the whole kernel
+- Substituters only apply once the generation adding them is switched in - seed with `nix copy --from` for the deploying generation
 - `podman.dockerSocket.enable` conflicts with `docker.enable`
 - `oci-containers` defaults to podman if both enabled - set `backend = "docker"` to force
 - Excalidraw `REACT_APP_BACKEND_V2_WS_BASE_URL` is browser-side - must be public URL

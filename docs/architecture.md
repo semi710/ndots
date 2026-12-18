@@ -63,6 +63,7 @@ modules/
     stylix.nix            # wires stylix NixOS module + home stylix config
     hardware/            # audio (pipewire), bluetooth, touchpad
     hyprland/            # Hyprland WM + home imports + rofi overlays
+    noctalia/            # Umbriel + Noctalia shell desktop, keyd, greeter, Luciole, caches
     juspay/              # Juspay workspace: shared-config, workspace (postgres+redis)
     minecraft/           # Minecraft server: paper, plugins, users
   home/
@@ -73,6 +74,7 @@ modules/
     browser/             # Zen browser (base, extensions, keymaps, search)
     terminal/            # kitty
     hyprland/            # Hyprland home config, rofi, hypridle, hyprlock, keymaps, monitor, rules
+    noctalia/            # Umbriel keybinds mirroring KiwiDesk, noctalia shell settings
     darwin/              # aerospace, karabiner, hammerspoon, jankyborders, kiwidesk
     stylix/              # theming config + cli-only mode
     syncthing.nix, sops.nix, ssh.nix, packages.nix, mpv.nix, zathura.nix, aria2.nix, nix-index.nix, nix-conf-fix.nix, home-only.nix
@@ -275,6 +277,10 @@ Key inputs and their purpose:
 | `disko` | Declarative disk partitioning |
 | `nix-cachyos-kernel` | CachyOS kernel overlay |
 | `hyprland` | Hyprland window manager |
+| `umbriel` | Umbriel Wayland compositor (cachix branch) |
+| `noctalia` | Noctalia desktop shell (cachix branch) |
+| `luciole` | Luciole file manager + FileChooser portal |
+| `noctalia-greeter` | Noctalia greetd login screen |
 | `minecraft` | nix-minecraft (Paper server) |
 | `zen-browser` | Zen browser flake |
 | `firefox-addons` | Firefox extension packaging |

@@ -145,3 +145,33 @@ Record of architectural decisions and their rationale. Update when making new de
 **Decision:** Only include universally-needed MCP servers (git, fetch) globally. Work-specific servers (github, gitnexus, newton-hs-prod) are gated behind `ndots.ai.mcp.workServers`. Removed playwright, sequential-thinking, everything/filesystem, deepwiki, nixos from the global config entirely.
 
 **Why:** Opencode spawns every configured MCP server as a child process on startup - it does not support lazy/eager lifecycle. 11 servers meant 8 node/python processes spawning before the TUI rendered. The `everything` filesystem server was redundant (opencode has its own read/glob/grep tools), `sequential-thinking` is rarely useful (the model can reason internally), and `playwright` is only needed for browser automation. These can be added per-project when needed.
+
+## Noctalia family desktop on mach (over Hyprland)
+
+**Decision:** mach runs the Noctalia family (Umbriel compositor + Noctalia shell + Luciole files + Noctalia Greeter), not Hyprland. Theme comes from stylix's `noctalia` target (base16 palette, source = custom).
+
+**Why:** one project covers compositor, shell, file manager and greeter with a single palette; mixing Hyprland's separate ecosystem (rofi, hypridle, hyprlock...) doubles the theming surface. Stylix keeps the palette static and shared with every other themed app; live wallpaper picks in the shell stay runtime state and do not recolor.
+
+## noctalia shell from nixpkgs 5.5.0, not the flake build
+
+**Decision:** `programs.noctalia.package = pkgs.noctalia` (5.5.x) with a FIXME to drop once `noctalia.cachix.org` serves 5.8.x again.
+
+**Why:** the upstream cachix cache evicted the 5.8.0 prebuilts mid-deploy (404s for every revision, old and new; also broke the bump because main can land on uncached commits). nixpkgs' build is on cache.nixos.org, so mach fetches instead of compiling ~30-60 min of C++. 5.5 vs 5.8 is config-compatible for what we set (keybinds, window switcher).
+
+## Noctalia and umbriel pin the cachix branches
+
+**Decision:** `umbriel.url` and `noctalia.url` track `github:.../cachix`, not default branches.
+
+**Why:** upstream's docs: the `cachix` branch always points at the latest commit CI has actually cached. Tracking main can pull commits with no narinfos, which turns every deploy into a compile.
+
+## Pre-seed missing store paths with `nix copy --from`
+
+**Decision:** when a deploy must switch in a cache it doesn't have yet (or upstream evicted something), seed the exact outputs with `nix copy --from <cache> <paths>` on the target using its trusted-users rights (root can pass `--option extra-trusted-public-keys`).
+
+**Why:** substituters only take effect with the generation that adds them. mach's August-generation daemon still pointed at dead caches (cache.nixos.asia, the retired attic URL + rotated lantian key) and lacked xinux/noctalia entirely - so the kernels rebuilt twice. Also: the cachyos kernel drv has THREE outputs (`out`, `dev`, `modules`) - seeding out+dev still rebuilds the kernel for `modules`. Seed all of them.
+
+## Greeter theme syncs from the shell, not declarative palette mapping
+
+**Decision:** `services.displayManager.noctalia-greeter.passwordless-sync-users = [ "niksingh710" ]`; no hand-mapped palette in greeter settings.
+
+**Why:** the greeter runs pre-login as the `greeter` user, outside home-manager, and stylix has no greeter target. Noctalia's appearance sync pushes the shell's stylix-derived palette + wallpaper to `greeter.toml` at runtime; hand-mapping ~15 base16 roles into the greeter palette would drift every time the wallpaper palette changes.

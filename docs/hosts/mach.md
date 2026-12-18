@@ -15,6 +15,20 @@
 - **Beszel agent** - monitors system + rootless Docker (runs as user, SKIP_GPU=true)
 - **Tailscale** - mesh VPN
 - **Docker** - system + rootless via shared [virtualisation](../modules/nixos.md#virtualisationnix) module
+- **keyd** - capslock → Ctrl+Alt+Super (hyper), the Linux twin of the darwin Hyperkey
+- **PipeWire** - audio for noctalia's volume/media/OSD widgets
+
+## Desktop (Noctalia family)
+
+Via [nixosModules.noctalia](../modules/nixos.md#noctalia) +
+[homeModules.noctalia](../modules/home.md#noctalia):
+
+- **Umbriel** - Wayland compositor, session registered for greetd
+- **Noctalia shell** - bar/launcher/lock screen, stylix-themed, autostarted by Umbriel
+- **Noctalia Greeter** - greetd login screen; palette/wallpaper synced from the
+  shell (`passwordless-sync-users` = `niksingh710`, no polkit prompt)
+- **Luciole** - file manager, doubles as the `FileChooser` portal for every app
+- **gnome-keyring** - secret service, unlocked via PAM on `login` and `greetd`
 
 ## Modules Imported
 
@@ -28,7 +42,7 @@ imports = [
   flake.nixosModules.virtualisation
   flake.inputs.sops-nix.nixosModules.sops
   flake.inputs.disko.nixosModules.disko
-  # Hyprland is commented out (CLI-based machine)
+  flake.nixosModules.noctalia       # Umbriel + Noctalia desktop
 ];
 ```
 
@@ -49,8 +63,22 @@ services.filebrowser-quantum = {
   home = "/home/niksingh710";
 };
 
-# Auto-login on TTY (CLI machine)
+# Auto-login on TTY (fallback while greetd owns the graphical VT)
 services.getty.autologinUser = "niksingh710";
+
+# dead internal keyboard (ghost keypresses): the i8042 kbd port is never
+# bound - an external USB keyboard is required
+boot.kernelParams = [ "i8042.nokbd" ];
+
+# AMD GPU (CIK): amdgpu over radeon, full power features for lact,
+# runpm off so display hotplug/resume can't leave clocks clamped
+boot.kernelParams = [
+  "amdgpu.runpm=0"
+  "amdgpu.cik_support=1"
+  "radeon.cik_support=0"
+  "amdgpu.ppfeaturemask=0xffffffff"
+];
+services.lact.enable = true;
 ```
 
 ## Secrets

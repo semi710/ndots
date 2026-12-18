@@ -100,6 +100,23 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Noctalia desktop stack for linux hosts: Umbriel compositor +
+    # Noctalia shell (github.com/noctalia-dev). Inputs supply the nixos
+    # and home-manager option modules with flake-built binaries; umbriel,
+    # its portal, and the shell are prebuilt on noctalia.cachix.org.
+    # Substituters only activate with the generation that adds them, so
+    # seed that cache into the running daemon before the first switch
+    # (see caches.nix). Bump with `nix flake update umbriel` /
+    # `nix flake update noctalia`.
+    umbriel.url = "github:noctalia-dev/umbriel/cachix";
+    # cachix branch = latest commit CI has cached (docs' recommended pin)
+    noctalia.url = "github:noctalia-dev/noctalia/cachix";
+    # Noctalia family extras: the native file manager (also the
+    # FileChooser portal) and the greetd login screen that mirrors the
+    # shell's palette/wallpaper/font
+    luciole.url = "github:noctalia-dev/luciole";
+    noctalia-greeter.url = "github:noctalia-dev/noctalia-greeter";
+
     minecraft.url = "github:Infinidoge/nix-minecraft";
 
     # personal flakes
