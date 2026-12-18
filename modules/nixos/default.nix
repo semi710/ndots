@@ -30,6 +30,8 @@ in
     xz
     xdg-utils
     openssh
+    # nh renders generation diffs remotely only when the target has dix
+    dix
   ];
 
   nixpkgs.overlays = [

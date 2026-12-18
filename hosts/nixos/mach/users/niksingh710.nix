@@ -80,6 +80,9 @@ in
   # personal box, but work happens here over VPN (jp-key, bitbucket git
   # config) - keep the work MCP tier available
   ndots.ai.mcp.workServers = true;
+  # omp has no binary cache - it compiles ~30 min of Rust on every fresh
+  # store. Not needed on this laptop
+  s-ai.agents.omp.enable = false;
 
   programs.git = {
     settings = {
