@@ -2467,11 +2467,11 @@
         "treefmt-nix": "treefmt-nix_6"
       },
       "locked": {
-        "lastModified": 1797762804,
-        "narHash": "sha256-vBMx0ywH8H03YexGiJc1YIuuvIb4I6JBKU7cF70+Yw4=",
+        "lastModified": 1797764233,
+        "narHash": "sha256-ogQMD3TDOxil6lLITIxueAXM+ZhE9P+c74gtQ0YZ5cQ=",
         "ref": "refs/heads/master",
-        "rev": "1e2e991d5b24a91a9ee3a1a489e1937900035957",
-        "revCount": 46,
+        "rev": "09445273b438dc76828f1eb2501a49e8694fe7db",
+        "revCount": 47,
         "type": "git",
         "url": "ssh://git@github.com/semi710/pryto"
       },
