@@ -11,6 +11,11 @@
         # etm first for modern sshd (OpenSSH 10 defaults dropped non-etm MACs),
         # plain hmac-sha2 kept for legacy servers
         macs = "hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com,umac-128-etm@openssh.com,hmac-sha2-512,hmac-sha2-256";
+        # prepend the hybrid PQ KEXs: macOS ships /etc/ssh/crypto.conf with
+        # "KexAlgorithms ^ecdh-sha2-nistp256", which puts classical ECDH first
+        # and wins the negotiated algorithm; user config is read last so this
+        # restores mlkem/sntrup to the head of the list
+        kexAlgorithms = "^mlkem768x25519-sha256,sntrup761x25519-sha512";
         # For home-manager setups we need to modify /etc/ssh/ssh_config
         # AcceptEnv LANG LC_* JUSPAY_API_KEY ANTHROPIC_* GITHUB_* OPENROUTER_* OPENCODE_*
         sendEnv = [
