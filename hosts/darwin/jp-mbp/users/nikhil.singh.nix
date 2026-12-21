@@ -137,6 +137,11 @@ in
         -- 5.0 bar handle: thin, matched to the palette
         kiwishelf.set_handle_color("#${config.lib.stylix.colors.base04}")
         kiwishelf.set_handle_thickness(2)
+
+        -- floating windows never carry a window level, so a clicked
+        -- tile can cover them - resting the pointer on the float
+        -- raises it again (closest to "keep above" until a rule lands)
+        mouse.set_hover_focus(true)
       '';
   };
 
