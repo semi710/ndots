@@ -1,0 +1,40 @@
+# List all available commands
+@default:
+    just --list
+
+# default simulator destination (see `just devices`; override: just build destination="...")
+destination := "platform=iOS Simulator,name=iPhone 18 Pro"
+
+# Regenerate TheVault.xcodeproj from project.yml (run after edits)
+@gen:
+    xcodegen generate
+
+# List available simulator devices and runtimes
+@devices:
+    xcrun simctl list devices available
+
+# Build the app for the iOS Simulator
+@build: gen
+    xcodebuild -project TheVault.xcodeproj \
+        -scheme TheVault \
+        -destination "{{destination}}" \
+        build
+
+# Build, install and launch the app on a simulator
+@run: build
+    #!/usr/bin/env bash
+    set -euo pipefail
+    UDID="$(xcrun simctl list devices available \
+        | grep -m1 -oE '[0-9A-F]{8}-([0-9A-F]{4}-){3}[0-9A-F]{12}')"
+    # -b boots the device if needed, then waits until it is ready
+    xcrun simctl bootstatus "$UDID" -b
+    APP="$(xcodebuild -project TheVault.xcodeproj -scheme TheVault \
+        -destination '{{destination}}' -showBuildSettings 2>/dev/null \
+        | awk '/ BUILT_PRODUCTS_DIR =/{print $3}')/TheVault.app"
+    xcrun simctl install "$UDID" "$APP"
+    xcrun simctl launch "$UDID" sh.semi.thevault.TheVault
+    echo "launched TheVault on simulator $UDID"
+
+# Format all files
+@fmt:
+    treefmt

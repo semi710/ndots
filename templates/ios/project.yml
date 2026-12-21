@@ -1,0 +1,26 @@
+name: TheVault
+options:
+  bundleIdPrefix: sh.semi.thevault
+  createIntermediateGroups: true
+  deploymentTarget:
+    iOS: "18.0"
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    CODE_SIGNING_ALLOWED: "NO"
+    ENABLE_DEBUG_DYLIB: "NO"
+targets:
+  TheVault:
+    type: application
+    platform: iOS
+    sources:
+      - path: TheVault
+    info:
+      path: TheVault/Info.plist
+      properties:
+        CFBundleDisplayName: TheVault
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
