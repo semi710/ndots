@@ -35,6 +35,25 @@ app-sync-dry app="vorssaint":
       echo "hint: {{app}} settings drifted - run 'just app-sync {{app}}' before you forget"
     fi
 
+# Stage the live app config into misc/ so drift rides the next commit.
+# Wired as the pre-commit drift hook (parts/default.nix): commit and push
+# stay manual (just app-sync). Never fails - a missing app just skips.
+app-sync-stage app="vorssaint":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    tmp=$(mktemp)
+    trap 'rm -f "$tmp"' EXIT
+    if ! just _app-export {{app}} "$tmp" >/dev/null 2>&1; then
+      exit 0
+    fi
+    if git diff --no-index --quiet "misc/{{app}}/settings.plist" "$tmp" 2>/dev/null; then
+      exit 0
+    fi
+    mkdir -p "misc/{{app}}"
+    cp "$tmp" "misc/{{app}}/settings.plist"
+    git add "misc/{{app}}/settings.plist"
+    echo "app-sync: staged misc/{{app}}/settings.plist drift"
+
 # Export an app's live config, canonicalized, to the given path. The raw
 # export shuffles JSON key order between runs; canonicalize (sorted keys +
 # sorted JSON-in-string values) so the file is byte-stable and diff-based

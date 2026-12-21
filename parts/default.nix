@@ -54,13 +54,15 @@
           enable = true;
           entry = "${lib.getExe config.treefmt.build.wrapper}";
         };
-        # advice-only drift hint; verbose so the hint shows on success too
+        # auto-stage drifted app snapshots so they ride this commit;
+        # commit/push stay manual (just app-sync). verbose so the stage
+        # line shows on success
         hooks.app-drift = {
           enable = true;
           always_run = true;
           pass_filenames = false;
           verbose = true;
-          entry = "just app-sync-dry";
+          entry = "just app-sync-stage";
         };
       };
     };
