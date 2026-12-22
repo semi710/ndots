@@ -1259,11 +1259,11 @@
         "nixpkgs": "nixpkgs_4"
       },
       "locked": {
-        "lastModified": 1797213326,
-        "narHash": "sha256-CytytFf44qryl/mQ3hzxcfZSiPrQ7r+UFEnHOygUzM4=",
+        "lastModified": 1797759743,
+        "narHash": "sha256-o4Q+f9pkqr68Bbtsxr1Hb2pjYrbfsVdyzrw2X2pxb60=",
         "owner": "KiwiCanopy",
         "repo": "nix",
-        "rev": "8980ffa9b4ebd906a8e56e5b9965a8f5f291f5a6",
+        "rev": "b5efd230ac53afc00e5c0a9eec7b95d148be8820",
         "type": "github"
       },
       "original": {
