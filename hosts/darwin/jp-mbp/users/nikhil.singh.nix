@@ -156,6 +156,8 @@ in
     iina
     sklauncher-beta
     vpn-split
+    # office AI agent TUI (vendored npm tarball, see packages/xyne-cli.nix)
+    xyne-cli
     # bb wrapper mirrors hosts/nixos/common/workstation.nix, so bb works the
     # same on both machines
     (writeShellScriptBin "bb" ''
