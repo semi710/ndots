@@ -18,8 +18,6 @@
 		<true/>
 		<key>appUpdatesRules</key>
 		<string>[]</string>
-		<key>appVolumesArePositions</key>
-		<true/>
 		<key>audioPriorityDeviceNames</key>
 		<dict>
 			<key>34-0E-22-86-CC-6B:input</key>
@@ -214,6 +212,8 @@
 		<false/>
 		<key>dockClickMinimize</key>
 		<false/>
+		<key>dockPreviewAppScope</key>
+		<string>all</string>
 		<key>dockPreviewBackgroundOpacity</key>
 		<real>1.0</real>
 		<key>dockPreviewCurrentSpaceOnly</key>
@@ -228,6 +228,8 @@
 		<false/>
 		<key>dockPreviewQuitAppOnClose</key>
 		<false/>
+		<key>dockPreviewSelectedApps</key>
+		<array/>
 		<key>extraBrightnessEnabled</key>
 		<true/>
 		<key>extraBrightnessLevel</key>
@@ -495,7 +497,7 @@
 		<key>killProcessSortBy</key>
 		<string>cpu</string>
 		<key>lastUpdateIntroVersion</key>
-		<string>3.4.6</string>
+		<string>3.4.7</string>
 		<key>launchAtLoginWanted</key>
 		<true/>
 		<key>linearScrollEnabled</key>
@@ -626,6 +628,8 @@
 		<false/>
 		<key>menuBarPreset</key>
 		<string>dense</string>
+		<key>menuBarReadingClicks</key>
+		<false/>
 		<key>menuBarSeparateMetrics</key>
 		<false/>
 		<key>menuBarUsageBarCriticalColor</key>
@@ -1353,6 +1357,8 @@
 		<true/>
 		<key>screenOCRShowCaptureMenuOnShortcut</key>
 		<true/>
+		<key>screenOCRShowCopyConfirmation</key>
+		<true/>
 		<key>screenQRShortcut</key>
 		<string>control+option+command:11</string>
 		<key>screenQRShortcutEnabled</key>
@@ -1560,7 +1566,7 @@
 		<key>superKeySource</key>
 		<string>capsLock</string>
 		<key>supportUpdateIntroVersion</key>
-		<string>3.4.6-support</string>
+		<string>3.4.7-support</string>
 		<key>switcherAllWindowsShortcut</key>
 		<string>option:48</string>
 		<key>switcherAllWindowsShortcutEnabled</key>
@@ -1785,7 +1791,7 @@
 		<false/>
 	</dict>
 	<key>vorssaintBackupAppVersion</key>
-	<string>3.4.6</string>
+	<string>3.4.7</string>
 	<key>vorssaintBackupVersion</key>
 	<integer>1</integer>
 </dict>
