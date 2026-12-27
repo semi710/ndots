@@ -1,4 +1,9 @@
-{ pkgs, lib, ... }:
+{
+  pkgs,
+  lib,
+  config,
+  ...
+}:
 let
   edit-pane =
     pkgs.writeShellScript "edit-pane" # sh
@@ -253,6 +258,14 @@ in
         '';
     };
   };
+  # keep the tmux socket out of /tmp and $TMPDIR: macOS periodic temp cleanup
+  # deletes the socket dir while the server keeps running, orphaning it - new
+  # clients (fzf --tmux popups, source-file, fresh terminals) can never reach it
+  home.sessionVariables.TMUX_TMPDIR = "${config.home.homeDirectory}/.local/share/tmux";
+  home.activation.tmuxSocketDir = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    run mkdir -p "$HOME/.local/share/tmux"
+  '';
+
   home.packages = [
     (pkgs.writeShellScriptBin "ta" ''
       session="$1"
