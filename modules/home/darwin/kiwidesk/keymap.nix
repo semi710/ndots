@@ -61,10 +61,11 @@ let
       -- the mod+s picker panel
       KiwiDesk.set_mode_cycle({ "bsp", "monocle" })
       KiwiDesk.set_mode_cue(false)
-      -- bsp keeps the stock 10pt gaps; monocle maximizes its
-      -- windows edge-to-edge (below), so no gap juggling on mod+m
+      -- bsp keeps the stock 10pt gaps; monocle shares them (no
+      -- maximize, so it keeps the tiled inset instead of going
+      -- edge-to-edge), so no gap juggling on mod+m
       KiwiDesk.set_gap_global(10)
-      monocle.set_maximize_windows(true)
+      monocle.set_maximize_windows(false)
       -- Space switches: instant, nothing drawn over the windows
       KiwiDesk.set_space_transition("none")
       KiwiDesk.set_space_scroll_transition("none")
@@ -292,7 +293,7 @@ in
         via the Hyperkey app), hjkl focus, shift+hjkl swap, 1-9
         spaces, n/p cycle, 0 history-back (shift+0 forward), space
         toggles displays, q closes, z/shift+z undo/redo layout, m
-        cycles bsp/monocle (monocle edge-to-edge), s the view
+        cycles bsp/monocle (both with the 10pt gaps), s the view
         picker, o the window switcher, ; the special layer (resize, nudge,
         center, ,/. (</>) kbd backlight, p the pocket list), shift+f/a/m/v float/sticky/maximize/vision,
         g/b the bars, ' pocket, / the window
