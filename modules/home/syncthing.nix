@@ -39,6 +39,10 @@ in
       folders = lib.mergeAttrsList [
         (mkFolder "notes" { ignorePerms = true; })
         (mkFolder "dump" { })
+        # Hermes cross-machine knowledge: memories/, skills/, SOUL.md.
+        # ~/.hermes itself is NEVER synced (state.db/sessions are SQLite and
+        # per-machine); hosts running hermes symlink the shared pieces in.
+        (mkFolder "hermes-sync" { ignorePerms = true; })
       ];
     };
   };

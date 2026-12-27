@@ -59,6 +59,15 @@
     freeai-skill.url = "github:cheaper-inference/freeai-skill";
     freeai-skill.flake = false;
 
+    # Hermes Agent (Nous Research) - terminal AI agent + gateway.
+    # Pinned to PR head via the upstream PR ref: pnpm's macOS directory-clone
+    # probe leaves an empty v11/links dir in the pnpm store, so aarch64-darwin
+    # diverges from the Linux hash CI pins (NousResearch/hermes-agent#150713).
+    # The PR carries #150967's one-line preFixup rmdir + a darwin CI lane.
+    # Swap to github:NousResearch/hermes-agent (plain main) once #174628 or
+    # #150967 merges.
+    hermes-agent.url = "github:NousResearch/hermes-agent/refs/pull/174628/head";
+
     # pryto - paper-only Hyperliquid research platform (PRIVATE repo;
     # fetched over SSH - nikhil's key authenticates as semi710 on the
     # machines that build). Bump with: `nix flake update pryto`.

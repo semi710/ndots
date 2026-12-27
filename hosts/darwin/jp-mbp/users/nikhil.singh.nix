@@ -25,6 +25,7 @@ in
     flake.homeModules.ai
     flake.homeModules.syncthing
     flake.homeModules.naste
+    flake.inputs.hermes-agent.homeManagerModules.default
 
     # KiwiDesk test: replaces yabai + skhd + jankyborders
     (flake.homeModules.darwin + "/kiwidesk")
@@ -182,7 +183,63 @@ in
       "${config.home.homeDirectory}/Library/Mobile Documents/iCloud~md~obsidian/Documents/notes";
   };
 
+  programs.hermes-agent.enable = true;
+
+  services.hermes-agent = {
+    enable = true;
+    gateway.enable = true;
+    settings = {
+      model = {
+        # juspay grid is only reachable over the work VPN from this Mac
+        base_url = "https://grid.ai.juspay.net/v1";
+        default = "glm-latest";
+        api_key = "\${JUSPAY_API_KEY}";
+      };
+      # classic CLI gets modal vi editing; TUI composer waits on
+      # NousResearch/hermes-agent#118517
+      display.vim_mode = true;
+      terminal = {
+        backend = "local";
+        timeout = 180;
+      };
+    };
+    environmentFiles = [ config.sops.secrets."hermes/env".path ];
+  };
+
+  # shared hermes knowledge rides syncthing (~/.hermes-sync on every device);
+  # symlink the shareable pieces into HERMES_HOME, keeping state.db, sessions
+  # and config per-machine. Migrates any pre-declarative trial content once.
+  # Bundled skills arrive from the store with 0555 dirs - chmod before rm and
+  # normalize the synced copy so Hermes can manage skills after.
+  home.activation.hermesSyncLinks = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    run mkdir -p "$HOME/.hermes-sync/memories" "$HOME/.hermes-sync/skills" "$HOME/.hermes"
+    # normalize the synced copy first: a prior cp -a carried store 0555 modes
+    # into it, and cp cannot overwrite files or write into read-only dirs
+    run chmod -R u+rwX "$HOME/.hermes-sync/skills" "$HOME/.hermes-sync/memories"
+    if [ -d "$HOME/.hermes/memories" ] && [ ! -L "$HOME/.hermes/memories" ]; then
+      run cp -a "$HOME/.hermes/memories/." "$HOME/.hermes-sync/memories/"
+      run chmod -R u+w "$HOME/.hermes/memories"
+      run rm -rf "$HOME/.hermes/memories"
+    fi
+    if [ -d "$HOME/.hermes/skills" ] && [ ! -L "$HOME/.hermes/skills" ]; then
+      run cp -a "$HOME/.hermes/skills/." "$HOME/.hermes-sync/skills/"
+      run chmod -R u+w "$HOME/.hermes/skills"
+      run rm -rf "$HOME/.hermes/skills"
+    fi
+    run chmod -R u+rwX "$HOME/.hermes-sync/skills" "$HOME/.hermes-sync/memories"
+    if [ -f "$HOME/.hermes/SOUL.md" ] && [ ! -L "$HOME/.hermes/SOUL.md" ]; then
+      run mv "$HOME/.hermes/SOUL.md" "$HOME/.hermes-sync/SOUL.md"
+    fi
+    [ -e "$HOME/.hermes-sync/SOUL.md" ] || run touch "$HOME/.hermes-sync/SOUL.md"
+    run ln -sfn "$HOME/.hermes-sync/memories" "$HOME/.hermes/memories"
+    run ln -sfn "$HOME/.hermes-sync/skills" "$HOME/.hermes/skills"
+    run ln -sfn "$HOME/.hermes-sync/SOUL.md" "$HOME/.hermes/SOUL.md"
+  '';
+
   sops.secrets = {
+    # KEY=value lines for the hermes gateway (launchd has no direnv):
+    # JUSPAY_API_KEY=<grid key>
+    "hermes/env" = { };
     "tokens/ai/freeai" = { };
     "tokens/ai/gemini" = { };
     "tokens/ai/openai" = { };
