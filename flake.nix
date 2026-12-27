@@ -54,6 +54,11 @@
     # read-only store symlinks and fail
     s-ai.inputs.workmux.follows = "workmux";
 
+    # freeai.com delegate skill - drafts tests/reviews on the free api while
+    # the primary model checks the result; source-only (no flake)
+    freeai-skill.url = "github:cheaper-inference/freeai-skill";
+    freeai-skill.flake = false;
+
     # pryto - paper-only Hyperliquid research platform (PRIVATE repo;
     # fetched over SSH - nikhil's key authenticates as semi710 on the
     # machines that build). Bump with: `nix flake update pryto`.

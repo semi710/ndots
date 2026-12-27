@@ -127,12 +127,69 @@ in
       };
       defaultProvider = "juspay";
 
+      # free openai-compatible api (freeai.com, ad-funded); grid stays the
+      # default - this is the zero-cost spare. renders into opencode/pi/omp;
+      # claude code cannot speak to it (chat completions only), the
+      # plugins.freeai delegate skill below covers delegation there
+      providers.freeai = {
+        baseUrl = "https://www.freeai.com/api/v1";
+        apiKeyEnv = "FREEAI_API_KEY";
+        protocols = [ "openai" ];
+        # ids and windows from `GET /v1/models`; auto/* advertise no max
+        # output, so they carry context only. auto/* model ids contain
+        # slashes - fine for opencode (first-slash provider split)
+        models = [
+          {
+            id = "auto/coding:free";
+            contextWindow = 128000;
+          }
+          {
+            id = "auto/chat:free";
+            contextWindow = 128000;
+          }
+          {
+            id = "auto/reasoning:free";
+            contextWindow = 128000;
+          }
+          {
+            id = "cheaperinference/nemotron-3.5-lightning-free";
+            contextWindow = 1000000;
+            maxTokens = 65000;
+          }
+          {
+            id = "cheaperinference/glyph-cluster";
+            contextWindow = 256000;
+            maxTokens = 256000;
+          }
+          {
+            id = "cheaperinference/beam-contributor";
+            contextWindow = 1048576;
+            maxTokens = 131072;
+          }
+          {
+            id = "cheaperinference/flint-v1.1";
+            contextWindow = 262144;
+            maxTokens = 262144;
+          }
+        ];
+        defaultModel = "auto/coding:free";
+      };
+
       # omp theme follows the system scheme (kanagawa-dragon via stylix);
       # s-ai filters to the base16 keys itself
       theme.palette = config.lib.stylix.colors;
 
       # worktree/tmux workflow skills (off by default in s-ai, on for us)
       plugins.workmux.enable = true;
+
+      # freeai delegate skill: tests/reviews/docs drafted by the free api,
+      # checked by the primary model; whole-dir symlinks - it ships
+      # scripts/delegate.mjs next to SKILL.md
+      plugins.freeai = {
+        enable = true;
+        skills.dir = "${inputs.freeai-skill}/skills";
+        skills.symlinkDirs = true;
+      };
 
       # Understand Anything (/understand* skills): vendored skills that ship
       # scripts + subdirs, so whole-dir symlinks; opencode + pi, as before

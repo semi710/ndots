@@ -658,6 +658,22 @@
         "type": "github"
       }
     },
+    "freeai-skill": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797619232,
+        "narHash": "sha256-gkguqzIQ3JtCF1eingXaSjC8kSNwjmiCPRLCQvIkS2g=",
+        "owner": "cheaper-inference",
+        "repo": "freeai-skill",
+        "rev": "aa0b00753d207448d6301fadf1be08f50c060b60",
+        "type": "github"
+      },
+      "original": {
+        "owner": "cheaper-inference",
+        "repo": "freeai-skill",
+        "type": "github"
+      }
+    },
     "fromYaml": {
       "flake": false,
       "locked": {
@@ -2555,6 +2571,7 @@
         "dragterm": "dragterm",
         "firefox-addons": "firefox-addons",
         "flake-parts": "flake-parts_2",
+        "freeai-skill": "freeai-skill",
         "git-hooks": "git-hooks_2",
         "home-manager": "home-manager",
         "hyprland": "hyprland",

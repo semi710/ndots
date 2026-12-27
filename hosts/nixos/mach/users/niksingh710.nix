@@ -22,6 +22,7 @@ in
   ];
 
   sops.secrets = {
+    "tokens/ai/freeai" = { };
     "tokens/ai/gemini" = { };
     "tokens/ai/openai" = { };
     "tokens/ai/openrouter" = { };
@@ -69,6 +70,7 @@ in
     OPENAI_API_KEY = "$(cat ${config.sops.secrets."tokens/ai/openai".path})";
     OPENROUTER_API_KEY = "$(cat ${config.sops.secrets."tokens/ai/openrouter".path})";
     OPENCODE_API_KEY = "$(cat ${config.sops.secrets."tokens/ai/opencode-zen".path})";
+    FREEAI_API_KEY = "$(cat ${config.sops.secrets."tokens/ai/freeai".path})";
     GEMINI_API_KEY = "$(cat ${config.sops.secrets."tokens/ai/gemini".path})";
     GITHUB_TOKEN = "$(cat ${config.sops.secrets."tokens/github".path})";
     JUSPAY_API_KEY = "$(cat ${config.sops.secrets."private-keys/jp-key".path})";
