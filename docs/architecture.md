@@ -191,7 +191,8 @@ The [`justfile`](https://github.com/casey/just) provides deployment and maintena
 | Command | What it does |
 |---|---|
 | `just deploy` | Deploy to current host (auto-detects NixOS vs Darwin) |
-| `just deploy <host>` | Remote deploy over SSH (builds on target) |
+| `just deploy <user>@<alias\|host>` | Remote deploy over SSH (NixOS via nh, standalone HM via rsync); ssh-module aliases zen/ballu carry port 2222 |
+| `just deploy <target> <ref>` | Pinned deploy - that commit/branch/tag instead of the working tree (HM targets) |
 | `just home [user]` | Home-manager only switch (run on target machine) |
 | `just build <host>` | Dry build (eval only, no compilation) |
 | `just iso` | Build installer ISO (`nix build .#iso`) |

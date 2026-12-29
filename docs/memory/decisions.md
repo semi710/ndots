@@ -175,3 +175,21 @@ Record of architectural decisions and their rationale. Update when making new de
 **Decision:** `services.displayManager.noctalia-greeter.passwordless-sync-users = [ "niksingh710" ]`; no hand-mapped palette in greeter settings.
 
 **Why:** the greeter runs pre-login as the `greeter` user, outside home-manager, and stylix has no greeter target. Noctalia's appearance sync pushes the shell's stylix-derived palette + wallpaper to `greeter.toml` at runtime; hand-mapping ~15 base16 roles into the greeter palette would drift every time the wallpaper palette changes.
+
+## workmux ships upstream release binaries, tag-pinned
+
+**Decision:** `packages/workmux.nix` fetches upstream's prebuilt release tarball per platform; the `workmux` flake input is pinned to the matching tag (`github:raine/workmux/v0.1.284`) and s-ai's plugin installs `pkgs.workmux` via `plugins.workmux.packages`.
+
+**Why:** no cache carries flake packages (nija/nvix/cache.nixos.org all 404), so every fresh machine compiled workmux from Cargo source - zen's first deploy sat >10 min on it. Pushing our compiled artifact to nija was rejected as a distribution mechanism. The binary embeds skills at its rev while s-ai symlinks skills from the input, so tag-pinning keeps them aligned; bump tag + version + hashes in lockstep.
+
+## WSL hosts disable the distro idle reaper (`instanceIdleTimeout=-1`)
+
+**Decision:** WSL hosts require `[general] instanceIdleTimeout=-1` in `%UserProfile%\.wslconfig` (applied with `wsl --shutdown`).
+
+**Why:** WSL 2.6+/3.x powers off a distro ~15s after the last Windows-side session exits, even with systemd services running (microsoft/WSL#13416); `vmIdleTimeout` governs the VM layer and does nothing. Without the setting, sshd dies with the distro and the portproxy points at a stopped backend. Full Windows-side setup lives in the WSL guide.
+
+## opencode runs full-allow (`autoApprove = [ "*" ]`)
+
+**Decision:** ndots sets `s-ai.agents.opencode.autoApprove = [ "*" ]`; every action runs without prompting.
+
+**Why:** matches pi's prompt-free flow - the user prefers non-interactive agents here. Trade-off accepted: the rule lands last (last-match-wins), so the curated asks (`.env` read/grep, `git push`/`commit`, `nix store gc`) are overridden too. Narrow to an explicit action list if that bites.

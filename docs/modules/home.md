@@ -282,6 +282,8 @@ ndots supplies only what is host-specific:
 - Provider: the juspay grid - baseUrl plus an env-var name; the key itself comes from sops-managed env, never the store
 - Theme: `s-ai.theme.palette` filtered from `config.lib.stylix.colors`, so the omp theme follows kanagawa-dragon
 - Skills: `s-ai.plugins.workmux.enable = true` (worktree/tmux workflow skills); the binary comes from `packages/workmux.nix` (upstream's prebuilt release tarball, tag-locked to the `workmux` input) instead of s-ai's default flake build - nothing caches flake packages, so fresh machines compiled Rust for 10+ minutes
+- opencode permissions: `agents.opencode.autoApprove = [ "*" ]` - full allow: every action (edits, unlisted bash, `.env` reads) runs without prompting, the declarative form of the `OPENCODE_CONFIG_CONTENT` full-allow rule
+- omp keybindings: `agents.omp.keybindings` adds ctrl+j/k/n/p picker navigation beyond s-ai's alt+j/k (plain j/k stay unbound so searchable pickers keep typing them into the filter)
 - pi: `agents.pi.clipboardCommand` - OSC 52 yank via our `copy` tool
 - opencode-only providers: anthropic (the named models), Zen gateway (`OPENCODE_API_KEY`), OpenRouter (`OPENROUTER_API_KEY`)
 - Packages: `openspec`, `nil` (nix LSP; omp auto-detects it from flake.nix root markers and wires diagnostics/imports into edits)
@@ -710,6 +712,7 @@ Home-level sops. Age key at `~/.config/sops/age/keys.txt`, default file `secrets
 SSH client config.
 
 - `forwardAgent = true`, `addKeysToAgent = "yes"`
+- Host aliases in `settings`: `zen` (WSL host, :2222) and `ballu` (WSL host on coydog-fish, :2222, jumps via obox's public IP) - see the [WSL guide](../guides/wsl.md)
 - `sendEnv`: `JUSPAY_*`, `GITHUB_*`, `ANTHROPIC_*`, `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS`
 - Darwin: `useKeychain = true`
 - Forces `.ssh/config` (avoids home-manager collision)
