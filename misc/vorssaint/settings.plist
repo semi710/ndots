@@ -101,7 +101,7 @@
 		<key>cleanerScreenshotAgeDays</key>
 		<integer>30</integer>
 		<key>cleaningModeKeepScreenVisible</key>
-		<true/>
+		<false/>
 		<key>clipboardAutoClearDelaySeconds</key>
 		<integer>20</integer>
 		<key>clipboardAutoClearOnDelay</key>
@@ -1422,11 +1422,11 @@
 		<key>screenshotLastSticker</key>
 		<string>check</string>
 		<key>screenshotLastStroke</key>
-		<string>medium</string>
+		<string>small</string>
 		<key>screenshotLastTextSize</key>
 		<integer>19</integer>
 		<key>screenshotLastTool</key>
-		<string>freehand</string>
+		<string>arrow</string>
 		<key>screenshotLoupeDefaultZoom</key>
 		<real>1.0</real>
 		<key>screenshotLoupeRememberZoom</key>
