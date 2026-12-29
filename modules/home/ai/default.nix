@@ -52,6 +52,11 @@ in
       "${inputs.understand-anything}/understand-anything-plugin";
 
     s-ai = {
+      # full permission: allow every opencode action (edits, unlisted bash,
+      # ...) without prompting, same as the OPENCODE_CONFIG_CONTENT
+      # full-allow rule; lands last, last-match-wins over the v1 map
+      agents.opencode.autoApprove = [ "*" ];
+
       providers.juspay = {
         baseUrl = "https://grid.ai.juspay.net";
         apiKeyEnv = "JUSPAY_API_KEY";
