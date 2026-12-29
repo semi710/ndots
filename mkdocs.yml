@@ -68,6 +68,7 @@ nav:
       - Building an ISO: guides/iso.md
       - ZMK Firmware: guides/zmk.md
       - Users: guides/users.md
+      - WSL Hosts: guides/wsl.md
   - Memory:
       - Context: memory/context.md
       - Decisions: memory/decisions.md

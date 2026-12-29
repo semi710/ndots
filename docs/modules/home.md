@@ -27,6 +27,7 @@ Home-manager modules live in `modules/home/`. Each is exposed as `flake.homeModu
 | [nix-index](#nix-indexnix) | `homeModules.nix-index` | `,` command (run unknown binaries) |
 | [nix-conf-fix](#nix-conf-fixnix) | `homeModules.nix-conf-fix` | Fix attic's bare `substituters` in user nix.conf |
 | [home-only](#home-onlynix) | `homeModules.home-only` | For standalone home-manager (adds flakeModules.nix) |
+| [wsl](#wslnix) | `homeModules.wsl` | Standalone home-manager inside WSL (base for the WSL hosts) |
 
 ## Importing
 
@@ -775,6 +776,36 @@ For standalone home-manager (not NixOS/Darwin). Adds `homeModules.default` + `fl
 ```nix
 { flake, ... }: {
   imports = [ flake.homeModules.home-only ];
+}
+```
+
+---
+
+## wsl.nix
+
+Standalone home-manager inside WSL. The base the WSL hosts (`hosts/home/dell.nix`, `hosts/home/zen.nix`) import - they set `home.username` and nothing else.
+
+- Imports `default` + `ai` + `stylix` with `stylix.cliOnly = true` (no GUI on the WSL side)
+- `targets.genericLinux.enable` on Linux: sources nix.sh, fixes XDG dirs, exports TERMINFO_DIRS into the user session (stays inert on the darwin cross-builds `mkHomeConfigs` makes)
+- No local ssh-agent, so an agent forwarded over ssh stays usable
+- Claude code stays on the Windows host (`s-ai.agents.claude.enable = false`)
+- Git identity from `config.nix`, installs `git`
+- Deliberately no sops: the Windows side can read the WSL filesystem, so no age keys or API secrets land on these machines
+
+Bootstrap (Windows side included - autostart task, Tailscale port forward, deploy key): see the [WSL guide](../guides/wsl.md). Short version inside the distro:
+
+```bash
+sudo apt update && sudo apt install openssh-server   # apt update first - fresh images 404 without it
+curl -L https://install.determinate.systems/nix | sh -s -- install
+nix run github:nix-community/home-manager -- switch --flake .#zen
+```
+
+**Usage:**
+
+```nix
+{ flake, ... }: {
+  imports = [ flake.homeModules.wsl ];
+  home.username = "zen";
 }
 ```
 

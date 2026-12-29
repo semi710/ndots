@@ -116,9 +116,11 @@ For machines not managed by this flake's NixOS configs:
 ```
 hosts/home/nikhil.nix    # standalone home-manager for nikhil
 hosts/home/admin.nix     # standalone home-manager for admin
+hosts/home/dell.nix      # uncle's machine: WSL on Windows (wsl base)
+hosts/home/zen.nix       # brother's laptop: WSL on Windows (wsl base)
 ```
 
-These compose `homeModules.default` + `homeModules.home-only`.
+These compose `homeModules.default` + `homeModules.home-only`; the WSL ones import `homeModules.wsl` instead (see [home modules](../modules/home.md#wslnix) and the [WSL guide](wsl.md)).
 
 ## See also
 

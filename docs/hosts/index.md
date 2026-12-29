@@ -33,6 +33,8 @@ All NixOS hosts are managed declaratively via flakes. Each host has its own dire
 |---|---|---|
 | `hosts/home/nikhil.nix` | nikhil | default, ai, stylix (cli-only), git with Juspay conditional email |
 | `hosts/home/admin.nix` | (current) | default, home-only |
+| `hosts/home/dell.nix` | dell | [wsl](../modules/home.md#wslnix) - uncle's machine, WSL on Windows |
+| `hosts/home/zen.nix` | zen | [wsl](../modules/home.md#wslnix) - brother's laptop, WSL on Windows |
 
 ## Common Config
 
