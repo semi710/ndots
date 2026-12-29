@@ -236,6 +236,31 @@ in
       agents.omp.advisorModel = "juspay/claude-opus-4-6";
       agents.omp.smolModel = "juspay/glm-flash-experimental";
 
+      # vim/emacs list chords beyond s-ai's alt+j/k: ctrl+j/k + ctrl+n/p move
+      # every picker (models, commands, sessions, dialogs). Bindings are
+      # surface-scoped, so the composer keeps ctrl+j newline / ctrl+k
+      # kill-line / ctrl+p model-cycle while no list is open. Plain j/k stay
+      # unbound: searchable pickers route every unbound key to the filter, so
+      # j/k would make "json"/"kimi" untypeable. Re-lists s-ai's defaults
+      # because assigning the option replaces them.
+      agents.omp.keybindings = {
+        "tui.select.up" = [
+          "up"
+          "alt+k"
+          "ctrl+k"
+          "ctrl+p"
+        ];
+        "tui.select.down" = [
+          "down"
+          "alt+j"
+          "ctrl+j"
+          "ctrl+n"
+        ];
+        # alt+l stays off app.display.reset so tmux's alt+h/l arrow
+        # translation keeps working (s-ai default, kept on override)
+        "app.display.reset" = [ ];
+      };
+
       mcp.servers = lib.mkIf config.ndots.ai.mcp.workServers workServers;
     };
 
