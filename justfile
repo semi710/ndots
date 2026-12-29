@@ -78,7 +78,8 @@ _app-export app out:
 #                                             port flag omitted so the config wins
 #   just deploy <user>@<alias> <ref>       → deploy that commit/branch/tag instead of the
 #                                             working tree (HM targets only)
-#   just deploy <user>@<host> "" <port>    → explicit port for hosts without a matchBlock
+#   extra args classify freely: a port is -p2222 / -p 2222 / port=2222 / 2222,
+#   anything else is a ref - order does not matter
 deploy target="" commit="" port="":
     @if [ -z "{{target}}" ]; then \
         if [ "$(uname -s)" = "Darwin" ]; then \
@@ -92,7 +93,17 @@ deploy target="" commit="" port="":
     else \
         t="{{target}}"; u=""; h="$t"; \
         case "$t" in *@*) u="${t%%@*}"; h="${t##*@}";; esac; \
-        p="{{port}}"; case "$p" in -p*) p="${p#-p}";; port=*) p="${p#port=}";; esac; \
+        c=""; p=""; \
+        for a in "{{commit}}" "{{port}}"; do \
+            case "$a" in \
+                "") ;; \
+                -p) ;; \
+                -p[0-9]*) p="${a#-p}";; \
+                port=*) p="${a#port=}";; \
+                [0-9]|[0-9][0-9]|[0-9][0-9][0-9]|[0-9][0-9][0-9][0-9]|[0-9][0-9][0-9][0-9][0-9]) p="$a";; \
+                *) c="$a";; \
+            esac; \
+        done; \
         pf=""; [ -n "$p" ] && pf="-p $p"; \
         cm="-o ControlMaster=auto -o ControlPath=/tmp/just-deploy-%r@%h:%p -o ControlPersist=300 -o ServerAliveInterval=30 -o ServerAliveCountMax=20"; \
         info=$(ssh $cm -o ConnectTimeout=10 $pf "$t" 'echo "$(test -f /etc/NIXOS && echo yes || echo no):$(hostname -s):$(uname -s)"' 2>/dev/null) || \
@@ -101,7 +112,7 @@ deploy target="" commit="" port="":
         rh=$(echo "$info" | cut -d: -f2); \
         os=$(echo "$info" | cut -d: -f3); \
         if [ "$is_nixos" = "yes" ]; then \
-            if [ -n "{{commit}}" ]; then echo "✗ commit pinning is HM-only for now"; exit 1; fi; \
+            if [ -n "$c" ]; then echo "✗ commit pinning is HM-only for now"; exit 1; fi; \
             if [ -z "$u" ]; then \
                 u=$(nix eval --raw .#nixosConfigurations.$rh.config.users.users --apply 'users: builtins.concatStringsSep " " (builtins.filter (n: users.${n}.isNormalUser or false) (builtins.attrNames users))' 2>/dev/null) || \
                     { echo "✗ can't lookup user for $rh"; exit 1; }; \
@@ -115,9 +126,9 @@ deploy target="" commit="" port="":
                 echo "✗ user required for HM deploy: just deploy <user>@$h"; exit 1; \
             fi; \
             d=""; src="."; \
-            if [ -n "{{commit}}" ]; then \
+            if [ -n "$c" ]; then \
                 d=$(mktemp -d); \
-                git archive --format=tar --output="$d/ref.tar" "{{commit}}" || { echo "✗ no such ref: {{commit}}"; exit 1; }; \
+                git archive --format=tar --output="$d/ref.tar" "$c" || { rm -rf "$d"; echo "✗ no such ref: $c"; exit 1; }; \
                 tar -xf "$d/ref.tar" -C "$d" && rm -f "$d/ref.tar"; \
                 src="$d"; \
             fi; \
