@@ -49,9 +49,9 @@
     # AI agents (opencode, omp, pi) with shared skills/prompts/mcp/providers.
     # Bump with: `nix flake update s-ai`.
     s-ai.url = "github:semi710/s-ai";
-    # one workmux rev everywhere: the binary embeds skills at compile time,
-    # s-ai symlinks them - skew makes `workmux setup` try to overwrite the
-    # read-only store symlinks and fail
+    # one workmux rev everywhere: the release binary embeds skills at its
+    # rev, s-ai symlinks the skills from the same input - skew makes
+    # `workmux setup` try to overwrite the read-only store symlinks and fail
     s-ai.inputs.workmux.follows = "workmux";
 
     # freeai.com delegate skill - drafts tests/reviews on the free api while
@@ -141,7 +141,10 @@
     mltb.url = "github:semi710/mirror-leech-telegram-bot";
     mltb.inputs.nixpkgs.follows = "nixpkgs";
 
-    workmux.url = "github:raine/workmux";
+    # workmux: tag-pinned - packages/workmux.nix ships the prebuilt release
+    # binary for the same tag; bump tag + package version + hashes together
+    # (see `nix flake update workmux` notes in packages/workmux.nix).
+    workmux.url = "github:raine/workmux/v0.1.284";
 
     # zmk keyboard firmware - configs live in semi710/zmk-config
     zmk-config.url = "github:semi710/zmk-config";

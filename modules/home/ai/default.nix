@@ -179,8 +179,11 @@ in
       # s-ai filters to the base16 keys itself
       theme.palette = config.lib.stylix.colors;
 
-      # worktree/tmux workflow skills (off by default in s-ai, on for us)
+      # worktree/tmux workflow skills (off by default in s-ai, on for us);
+      # the binary comes from our prebuilt release package - s-ai's default
+      # is the flake's Cargo build, which no cache carries
       plugins.workmux.enable = true;
+      plugins.workmux.packages = [ pkgs.workmux ];
 
       # freeai delegate skill: tests/reviews/docs drafted by the free api,
       # checked by the primary model; whole-dir symlinks - it ships

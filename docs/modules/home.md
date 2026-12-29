@@ -281,7 +281,7 @@ ndots supplies only what is host-specific:
 
 - Provider: the juspay grid - baseUrl plus an env-var name; the key itself comes from sops-managed env, never the store
 - Theme: `s-ai.theme.palette` filtered from `config.lib.stylix.colors`, so the omp theme follows kanagawa-dragon
-- Skills: `s-ai.plugins.workmux.enable = true` (worktree/tmux workflow skills)
+- Skills: `s-ai.plugins.workmux.enable = true` (worktree/tmux workflow skills); the binary comes from `packages/workmux.nix` (upstream's prebuilt release tarball, tag-locked to the `workmux` input) instead of s-ai's default flake build - nothing caches flake packages, so fresh machines compiled Rust for 10+ minutes
 - pi: `agents.pi.clipboardCommand` - OSC 52 yank via our `copy` tool
 - opencode-only providers: anthropic (the named models), Zen gateway (`OPENCODE_API_KEY`), OpenRouter (`OPENROUTER_API_KEY`)
 - Packages: `openspec`, `nil` (nix LSP; omp auto-detects it from flake.nix root markers and wires diagnostics/imports into edits)

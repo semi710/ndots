@@ -30,6 +30,7 @@ in
   modern-glass = selfPkgs.modern-glass;
   vpn-split = selfPkgs.vpn-split;
   xyne-cli = selfPkgs.xyne-cli;
+  workmux = selfPkgs.workmux;
 
   # fork carries current macOS 27 SA offsets (see flake.nix note); keep the
   # LC_UUID fix - macOS 27 dyld rejects dlopen of images without LC_UUID and
@@ -72,6 +73,7 @@ in
   });
   # nixpkgs >= 2.34.0 now covers the worktree-aware session naming
   # (git_namer_use_worktree_root/git_dir_length)
-  # workmux lives in s-ai now: plugins.workmux installs the binary + skills
-  # from the flake input (ndots pins one rev via s-ai.inputs.workmux.follows)
+  # workmux skills still ride s-ai's plugin from the flake input (ndots pins
+  # one rev via s-ai.inputs.workmux.follows); the binary comes from
+  # packages/workmux.nix (upstream's prebuilt release tarball for the same tag)
 }

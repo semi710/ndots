@@ -3234,6 +3234,7 @@
       },
       "original": {
         "owner": "raine",
+        "ref": "v0.1.284",
         "repo": "workmux",
         "type": "github"
       }
