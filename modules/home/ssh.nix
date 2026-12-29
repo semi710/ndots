@@ -4,6 +4,23 @@
   programs.ssh = {
     enable = true;
     enableDefaultConfig = false;
+    # fleet ssh aliases for the WSL hosts: they ride :2222 through their
+    # Windows tailscale nodes (see docs/guides/wsl.md); ballu sits on the
+    # coydog-fish tailnet, reached by jumping via obox's public IP
+    matchBlocks = {
+      zen = {
+        hostname = "zen.persian-vega.ts.net";
+        port = 2222;
+        user = "zen";
+      };
+      ballu = {
+        hostname = "ballu.coydog-fish.ts.net";
+        port = 2222;
+        user = "dell";
+        proxyJump = "nikhil@140.245.237.190";
+      };
+    };
+
     settings."*" = lib.mkMerge [
       {
         forwardAgent = true;
