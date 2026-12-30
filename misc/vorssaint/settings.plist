@@ -153,7 +153,7 @@
 		<key>commandBarAliases</key>
 		<string></string>
 		<key>commandBarCompactMode</key>
-		<false/>
+		<true/>
 		<key>commandBarDisabledSources</key>
 		<string></string>
 		<key>commandBarEmojiApprovedShortcut</key>
@@ -177,7 +177,7 @@
 		<key>commandBarShortcut</key>
 		<string>option:49</string>
 		<key>commandBarShortcutEnabled</key>
-		<false/>
+		<true/>
 		<key>ddcVolumeMaximum</key>
 		<integer>100</integer>
 		<key>ddcVolumeMinimum</key>
@@ -263,7 +263,7 @@
 		<key>featureAvailable.colorPicker</key>
 		<true/>
 		<key>featureAvailable.commandBar</key>
-		<false/>
+		<true/>
 		<key>featureAvailable.connectedDevices</key>
 		<true/>
 		<key>featureAvailable.diskImageInstaller</key>
@@ -341,7 +341,7 @@
 		<key>featureAvailable.notchLyrics</key>
 		<true/>
 		<key>featureAvailable.notchMascot</key>
-		<false/>
+		<true/>
 		<key>featureAvailable.notchNotifications</key>
 		<true/>
 		<key>featureAvailable.notchQueue</key>
