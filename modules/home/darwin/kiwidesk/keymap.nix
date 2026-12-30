@@ -128,7 +128,6 @@ let
         "com.apple.weather",
         "com.apple.Passwords",
         "com.apple.ScreenSharing",
-        "com.apple.ScreenContinuity",
         "io.mpv",
         "com.colliderli.iina",
         "net.whatsapp.WhatsApp",
@@ -140,6 +139,12 @@ let
         "com.sindresorhus.Gifski",
         "com.dwarvesv.minimalbar",
         "org.pqrs.Karabiner-Elements",
+      }
+
+      -- iPhone Mirroring: unmanaged (ignore, not float) - KiwiDesk draws no
+      -- focus border on it and leaves its frame and z-order alone
+      ignore_rules = {
+        "com.apple.ScreenContinuity",
       }
 
       -- mod+shift+n/p: move the focused window to the next/prev Space
