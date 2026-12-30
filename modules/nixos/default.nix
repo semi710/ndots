@@ -1,4 +1,10 @@
-{ flake, pkgs, ... }:
+{
+  flake,
+  lib,
+  config,
+  pkgs,
+  ...
+}:
 let
   inherit (flake.inputs) nix-cachyos-kernel;
 in
@@ -7,7 +13,21 @@ in
     flake.flakeModules.nix
     flake.nixosModules.stylix
     flake.nixosModules.deploy
+    # local cache-route proxy behind localhost:8080 (enabled per host in
+    # modules/flake/nix/caches.nix)
+    flake.inputs.ncro.nixosModules.ncro
   ];
+
+  # socket activation: systemd holds :8080 from boot, so the generation
+  # that points nix at ncro can rely on it without an ncro-first ordering
+  # hack. journald stamps log lines itself.
+  services.ncro = lib.mkIf config.ndots.cache.ncro.enable {
+    enable = true;
+    socketActivation = true;
+    settings = config.ndots.cache.ncro.settings // {
+      logging.timestamps = false;
+    };
+  };
 
   home-manager.sharedModules = [
     flake.homeModules.default

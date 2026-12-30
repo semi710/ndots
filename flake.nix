@@ -1,14 +1,38 @@
 {
   description = "The Configuration";
 
+  # Fresh-machine bootstrap: a machine with no deployed generation yet runs
+  # a stock daemon (cache.nixos.org only), so its very first build would
+  # compile every personal package from source. These literal lists make
+  # `--accept-flake-config` builds substitute from every cache on the first
+  # run; on ncro hosts they append after localhost:8080, so hits still stop
+  # at the proxy and only genuine misses pay the extra round trips.
+  # nixConfig values must be literals (nix rejects thunks here), so THIS is
+  # the canonical url+key inventory: modules/flake/nix/caches.nix reads it
+  # back via flake.nixConfig and asserts the two lists stay aligned.
+  # cache.xinux.uz removed 2026-12-30: the zone (oss.uzinfocom.uz) started
+  # intermittently returning no A/AAAA records, and a failed lookup
+  # hard-errors narinfo queries for every build. It only mirrored the
+  # lantian attic - the primary stays. Re-add when its DNS stabilizes.
+  # (Same story as cache.nixos.asia, removed 2026-10-31 for TCP timeouts.)
   nixConfig = {
     extra-substituters = [
+      "https://nix-community.cachix.org"
+      "https://cache.nixos.org/"
       "https://nvix.cachix.org"
       "https://nija.cachix.org"
+      "https://hyprland.cachix.org"
+      "https://cache.lantian.pub/lantian"
+      "https://cache.numtide.com"
     ];
     extra-trusted-public-keys = [
+      "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
+      "hydra.nixos.org-1:CNHJZBh9K4tP3EKF6FkkgeVYsS3ohTl+oS0Qa8bezVs="
       "nvix.cachix.org-1:qVYAfj2oiH0DF3pSs8OfPYI6B0mAZ+h5mMajN+EOL2E="
       "nija.cachix.org-1:wJRNRxBn1M1SAgzVv5ZAMe07ky6bkSSznMH0tEOFdcA="
+      "hyprland.cachix.org-1:a7pgxzMz7+chwVL3/pzj6jIBMioiJM7ypFP8PwtkuGc="
+      "lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ="
+      "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
     ];
   };
 
@@ -97,6 +121,13 @@
     # nix-index; `,` command available
     nix-index-database.url = "github:nix-community/nix-index-database";
     nix-index-database.inputs.nixpkgs.follows = "nixpkgs";
+
+    # ncro - local nix cache route optimizer: races every binary cache
+    # behind one localhost substituter. Enabled per host via
+    # ndots.cache.ncro.enable (modules/flake/nix/caches.nix). No binary
+    # cache upstream - each host compiles the (small) Rust proxy once per
+    # version bump.
+    ncro.url = "github:manic-systems/ncro";
 
     # zen till (https://github.com/NixOS/nixpkgs/issues/327982) is resolved.
     # will be resolved once zen comes out of beta.
