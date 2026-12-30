@@ -1,4 +1,14 @@
-{ flake, ... }:
+{
+  flake,
+  config,
+  pkgs,
+  ...
+}:
+let
+  # captured from the darwin-level stylix config; sharedModules below
+  # see home-manager's config, not this one
+  wallpaper = config.stylix.image;
+in
 {
   # Stylix comes for nix-darwin and NixOs and home-manager.
   imports = [
@@ -16,5 +26,15 @@
       # until stylix catches up
       disabledModules = [ "${flake.inputs.stylix}/modules/rofi/hm.nix" ];
     }
+    (
+      { lib, ... }:
+      {
+        # darwin stylix derives the palette from the image but never
+        # applies it as the desktop picture; desktoppr sets every display
+        home.activation.setWallpaper = lib.hm.dag.entryAfter [
+          "writeBoundary"
+        ] ''${pkgs.desktoppr}/bin/desktoppr "${wallpaper}"'';
+      }
+    )
   ];
 }
