@@ -57,6 +57,21 @@ in
     '';
   });
 
+  # FIXME: drop when nixpkgs ships minimal-tmux-status >= 0-unstable-2026-10-30
+  # (NixOS/nixpkgs#609419) - resets window-status-current-style, tmux 3.8
+  # defaults it to underscore (underlines the active window pill)
+  tmuxPlugins = prev.tmuxPlugins // {
+    minimal-tmux-status = prev.tmuxPlugins.minimal-tmux-status.overrideAttrs (_: {
+      version = "0-unstable-2026-10-30";
+      src = prev.fetchFromGitHub {
+        owner = "semi710";
+        repo = "minimal-tmux-status";
+        rev = "55476bf82e57002d4790754321fe8c87cd6829f0";
+        hash = "sha256-M21OnqXAFQ+L6kdnsf8Eu/ELvJk0blXpZfNsJw2P3VE=";
+      };
+    });
+  };
+
   # From an external pinned flake
   putils = inputs.utils.packages.${prev.stdenv.hostPlatform.system};
   drag = inputs.dragterm.packages.${final.stdenv.hostPlatform.system}.drag;
