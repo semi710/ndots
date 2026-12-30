@@ -19,9 +19,14 @@ let
   allDevices = builtins.attrNames deviceIds;
 
   mkFolder = id: extra: {
-    "${home}/.${id}" = rec {
+    "${home}/.${id}" = {
       inherit id;
-      name = id;
+      # syncthing's auto-accept default path is ~/<label>, and the module
+      # defaults label to the attr key (this absolute path) - a peer
+      # without this folder then materialises the sharer's OS-specific
+      # path as a sanitised dirname. Keep label = the dotfile name so a
+      # bare auto-accept lands on ~/.<id> anyway
+      label = ".${id}";
       devices = allDevices;
     }
     // extra;
