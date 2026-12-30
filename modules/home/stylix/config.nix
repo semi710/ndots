@@ -5,7 +5,7 @@
 let
   # pick any name from <https://tinted-theming.github.io/tinted-gallery/>
   # if base16Scheme is not set the color from wallpapers will be used
-  scheme = "gruvbox-material-dark-hard";
+  scheme = "gruvbox-dark-hard";
 in
 {
   stylix = {
