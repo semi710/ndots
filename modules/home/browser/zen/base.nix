@@ -36,6 +36,9 @@
         "e51b85e6-cef5-45d4-9fff-6986637974e1" # Smaller Zen Toast - Less distracting notifications
         "81fcd6b3-f014-4796-988f-6c3cb3874db8" # Zen Context Menu - Declutter right-click menu
         "bc25808c-a012-4c0d-ad9a-aa86be616019" # Sleek Border - Subtle opacity borders
+        # FIXME: floating urlbar briefly paints black/misaligned during its
+        # animation - Transparent Zen + Cleaned URL Bar compositing race
+        # (zen-browser/desktop#4604, #8559); drop one mod once fixed upstream
         "a5f6a231-e3c8-4ce8-8a8e-3e93efd6adec" # Cleaned URL Bar - Cleaner URL bar
         "8039de3b-72e1-41ea-83b3-5077cf0f98d1" # Trackpad Animation - Gesture animations
       ];
