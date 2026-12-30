@@ -1,8 +1,11 @@
-{ pkgs, ... }:
+{
+  pkgs,
+  ...
+}:
 let
   # pick any name from <https://tinted-theming.github.io/tinted-gallery/>
   # if base16Scheme is not set the color from wallpapers will be used
-  scheme = "kanagawa-dragon";
+  scheme = "gruvbox-material-dark-hard";
 in
 {
   stylix = {
@@ -20,4 +23,5 @@ in
       package = pkgs.monaspace;
     };
   };
+
 }
