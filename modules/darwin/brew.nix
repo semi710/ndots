@@ -7,8 +7,8 @@
     casks = [
       "betterdisplay"
       "blip"
-      "cleanupbuddy"
-      "element"
+      # "cleanupbuddy" # vorssaint has cleanmymac
+      # "element" # not needed at the moment
       "finetune"
       "fliqlo"
       "frankea/whisky/whisky"
