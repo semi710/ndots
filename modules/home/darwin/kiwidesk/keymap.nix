@@ -73,6 +73,10 @@ let
       -- thinner than the default 5pt focus border
       border.set_width(2)
 
+      -- tiny layout floor so slots can shrink freely; an app's own
+      -- minimum still plates it (kitty ~773pt), no setting moves that
+      KiwiDesk.set_min_window_size(50, 50)
+
       -- Endflux-Minimal look by Endflux (CC BY 4.0),
       -- kiwidesk.kiwicanopy.com/looks/#look-endflux-minimal,
       -- recolored from the stylix palette; glass off for flat bars
