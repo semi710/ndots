@@ -51,55 +51,10 @@ in
     home.file.".understand-anything-plugin".source =
       "${inputs.understand-anything}/understand-anything-plugin";
 
-    # vault slash commands (see prompts/50-vault.md for the convention)
-    home.file.".config/opencode/commands/tasks.md".text = ''
-      ---
-      description: open tasks for the current project
-      ---
-      !`r=$(git config --get remote.origin.url 2>/dev/null); p=$(basename "$r" .git 2>/dev/null); [ -n "$p" ] || p=$(basename "$(git rev-parse --show-toplevel 2>/dev/null || pwd)"); f=~/.notes/opencode/tasks/$p.md; echo "project: $p"; if [ -f "$f" ]; then cat "$f"; else echo "no project queue yet - $f does not exist"; fi`
-
-      Show the open tasks above as a short list, oldest first, then ask which one to start. If the output says there is no project queue yet, say so and offer to create one for this project with a first task.
-
-      Queues live in ~/.notes/opencode/: tasks.md is the global inbox, tasks/<project>.md are per-project.
-    '';
-    home.file.".config/opencode/commands/tasks-global.md".text = ''
-      ---
-      description: every open task across the vault (global inbox + all project queues)
-      ---
-      !`head -200 ~/.notes/opencode/tasks.md ~/.notes/opencode/tasks/*.md 2>/dev/null`
-
-      Show the open tasks above grouped by queue, global inbox first, then per-project queues, oldest first, then ask which one to start. If nothing appeared, say there are no open tasks.
-    '';
-    home.file.".config/opencode/commands/memory.md".text = ''
-      ---
-      description: add a durable fact to shared vault memory
-      ---
-      Append the fact below under the most fitting heading in ~/.notes/opencode/memory.md (create the heading if missing) as one terse line, then confirm with the exact line you wrote.
-
-      $ARGUMENTS
-    '';
-    home.file.".config/opencode/commands/journal.md".text = ''
-      ---
-      description: write a session journal into the shared vault
-      ---
-      Journal this session into ~/.notes/opencode/work/ as YYYY-MM-DD-<short-slug>.md with four sections - problem, root cause, change, verification - one to three lines each, only for work that actually changed something. If the session produced no durable lesson, say so and write nothing.
-    '';
-    home.file.".config/opencode/commands/queue.md".text = ''
-      ---
-      description: queue a task for later without interrupting current work
-      ---
-      Queue the task below in the shared vault without starting it:
-
-      - append it to the global inbox `~/.notes/opencode/tasks.md` as one line in the format `- [ ] <one line> (YYYY-MM-DD, <context>)`, using today's date (!`date +%F`) and the current repo or conversation as context
-      - if a project queue in `~/.notes/opencode/tasks/*.md` already matches, append there instead
-      - reply with just the exact line written, then resume whatever you were doing
-
-      Task: $ARGUMENTS
-    '';
-
     s-ai = {
-      # vault memory + task queue rules, appended to every agent's AGENTS.md
-      prompts.dirs = [ ./prompts ];
+      # shared vault memory: AGENTS.md rules + /queue /tasks /tasks-global
+      # /memory /journal commands, all rendered by s-ai's vault module
+      vault.enable = true;
 
       # full permission: allow every opencode action (edits, unlisted bash,
       # ...) without prompting, same as the OPENCODE_CONFIG_CONTENT
