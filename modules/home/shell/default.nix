@@ -10,5 +10,7 @@
     nixpkgs-review
     nh
     duf
+    # pretty build graph monitor: `rom build .#...` / `rom shell` (manic-systems)
+    rom
   ];
 }
