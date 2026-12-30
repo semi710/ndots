@@ -45,13 +45,18 @@ in
           zvm_bindkey viins "^T" fzf-file-widget
         }
 
-        # kitty.conf injects FZF_PREVIEW_IMAGE_HANDLER for local sessions, but
-        # ssh drops it (not in sendEnv/AcceptEnv); TERM is the one kitty marker
-        # that survives the hop, so derive it for remote hosts. fzf-preview's
-        # default handler is sixel, which kitty cannot render - without this,
-        # image previews silently vanish over ssh+tmux.
-        if [[ -z "''${FZF_PREVIEW_IMAGE_HANDLER:-}" && "$TERM" == xterm-kitty* ]]; then
-          export FZF_PREVIEW_IMAGE_HANDLER=kitty
+        # kitty sets FZF_PREVIEW_IMAGE_HANDLER locally and ssh forwards it
+        # (sendEnv/AcceptEnv); for direct kitty hops without the var and for
+        # tmux panes whose shell predates the attach, derive it from TERM
+        # (xterm-kitty) or the tmux session env. fzf-preview's default is
+        # sixel, which kitty cannot render - unset means images vanish.
+        if [[ -z "''${FZF_PREVIEW_IMAGE_HANDLER:-}" ]]; then
+          if [[ "$TERM" == xterm-kitty* ]]; then
+            export FZF_PREVIEW_IMAGE_HANDLER=kitty
+          elif [[ -n "''${TMUX:-}" ]]; then
+            v=$(tmux show-environment FZF_PREVIEW_IMAGE_HANDLER 2>/dev/null)
+            [[ "$v" == FZF_PREVIEW_IMAGE_HANDLER=?* ]] && export "$v"
+          fi
         fi
       '';
     fd = {

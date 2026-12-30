@@ -40,6 +40,7 @@
             "ANTHROPIC_*"
             "OPENROUTER_*"
             "OPENCODE_*"
+            "FZF_PREVIEW_*"
           ];
         }
         (lib.mkIf pkgs.stdenv.hostPlatform.isDarwin {

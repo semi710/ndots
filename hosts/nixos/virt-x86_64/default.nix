@@ -44,7 +44,7 @@ in
     };
     extraConfig = # sshd_config
       ''
-        AcceptEnv LANG LC_* JUSPAY_API_KEY ANTHROPIC_* GITHUB_* CLAUDE_*
+        AcceptEnv LANG LC_* JUSPAY_API_KEY ANTHROPIC_* GITHUB_* CLAUDE_* FZF_PREVIEW_*
       '';
   };
 

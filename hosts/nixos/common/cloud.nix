@@ -71,6 +71,7 @@ in
         "ANTHROPIC_*"
         "OPENROUTER_*"
         "OPENCODE_*"
+        "FZF_PREVIEW_*"
       ];
     };
   };
