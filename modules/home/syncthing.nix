@@ -42,7 +42,18 @@ in
       devices = lib.mapAttrs mkDevice deviceIds;
 
       folders = lib.mergeAttrsList [
-        (mkFolder "notes" { ignorePerms = true; })
+        (mkFolder "notes" {
+          ignorePerms = true;
+          # agent-written memory in opencode/ needs an undo horizon;
+          # staggered keeps ~30d of versions instead of growing forever
+          versioning = {
+            type = "staggered";
+            params = {
+              cleanInterval = "3600";
+              maxAge = "2592000";
+            };
+          };
+        })
         (mkFolder "dump" { })
         # Hermes cross-machine knowledge: memories/, skills/, SOUL.md.
         # ~/.hermes itself is NEVER synced (state.db/sessions are SQLite and
