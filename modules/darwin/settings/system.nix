@@ -3,6 +3,7 @@
   fonts.packages = with pkgs; [
     nerd-fonts.jetbrains-mono
     monaspace
+    roboto
   ];
   # Home-manager manages completions (full fpath incl. kiwidesk, nix
   # plugins); the system compinit in /etc/zshrc races it and wins,

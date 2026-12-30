@@ -73,6 +73,50 @@ let
       -- thinner than the default 5pt focus border
       border.set_width(2)
 
+      -- Endflux-Minimal look by Endflux (CC BY 4.0),
+      -- kiwidesk.kiwicanopy.com/looks/#look-endflux-minimal,
+      -- recolored from the stylix palette; glass off for flat bars
+      kiwishelf.set_thickness(24)
+      kiwishelf.set_item_gap(6)
+      kiwishelf.set_outer_margin(8)
+      kiwishelf.set_fill_fade(25)
+      kiwishelf.set_reading_contrast(3.2)
+      kiwishelf.set_liquid_glass(false)
+      kiwishelf.set_background_style("boxed")
+      kiwishelf.set_background_fit("full")
+      kiwishelf.set_border(true)
+      kiwishelf.set_corner_roundness(100)
+      kiwishelf.set_highlight_width(1)
+      kiwishelf.set_icon_source("app_font")
+      kiwishelf.set_font_family("Roboto")
+      kiwishelf.set_font_weight(500)
+      kiwishelf.set_tint_hub_and_plates(true)
+      kiwishelf.set_pocket_edge("bottom")
+      kiwishelf.set_pocket_position(100)
+      space_bar.set_edge("bottom")
+      app_bar.set_edge("bottom")
+      kiwishelf.set_alignment("center")
+      app_bar.set_active_indicator("outline")
+      KiwiDesk.set_gap_global(8)
+      animations.set_duration(200)
+      animations.set_expand_duration(750)
+      animations.set_reveal_duration(300)
+      animations.set_scroll_duration(150)
+      kiwishelf.set_fill_color("#${config.lib.stylix.colors.base00}EF")
+      kiwishelf.set_item_color("#${config.lib.stylix.colors.base05}")
+      kiwishelf.set_active_item_color("#${config.lib.stylix.colors.base06}")
+      kiwishelf.set_highlight_color("#${config.lib.stylix.colors.base01}ED")
+      kiwishelf.set_hover_fill_color("#${config.lib.stylix.colors.base08}80")
+      kiwishelf.set_hover_item_color("#${config.lib.stylix.colors.base07}")
+      kiwishelf.set_border_color("#${config.lib.stylix.colors.base03}")
+      kiwishelf.set_group_badge_color("#${config.lib.stylix.colors.base02}C5")
+      kiwishelf.set_group_badge_text_color("#${config.lib.stylix.colors.base05}")
+      space_bar.set_focused_item_color("#${config.lib.stylix.colors.base09}F7")
+      space_bar.set_focused_highlight_color("#${config.lib.stylix.colors.base07}DE")
+      pocket.set_color("#${config.lib.stylix.colors.base07}")
+      border.set_focused_color("#${config.lib.stylix.colors.base06}")
+      border.set_unfocused_color("#${config.lib.stylix.colors.base03}CC")
+
       -- yabai parity: hover-focus + pointer-warp
       mouse.set_hover_focus(true)
       mouse.set_follows_focus(true)
@@ -85,9 +129,11 @@ let
       -- windows keep the maximized window tracking focus
       maximize.set_follow_focus(true)
 
-      -- panels: Liquid Glass on, untinted; bars: glass off (flat fill)
-      KiwiDesk.set_shortcut_panel_liquid_glass(true)
-      kiwishelf.set_tint_hub_and_plates(false)
+      -- panels: tinted by the shelf fill over solid .regularMaterial -
+      -- clear glass washed the tint out to unreadable, and untinted
+      -- left KiwiHub's selection in the stock kiwi green
+      KiwiDesk.set_shortcut_panel_liquid_glass(false)
+      kiwishelf.set_tint_hub_and_plates(true)
       -- glass ON for the bars: off renders them fully transparent on
       -- this macOS, not the flat fill the docs describe
       kiwishelf.set_liquid_glass(true)
@@ -99,20 +145,20 @@ let
       kiwihub.set_key("left", "ctrl+h")
       kiwihub.set_key("right", "ctrl+l")
 
-      -- Space Bar: bottom edge, centered, flush; App Bar off; hidden
-      -- until mod+w reveals it over the windows ("always" visibility can
-      -- never hide, which is why toggle_reveal did nothing). No reserve:
-      -- a hidden bar's strip stays carved out of layouts otherwise, which
-      -- is why bsp's bottom gap was 21pt against 10pt sides
-      space_bar.set_edge("bottom")
+      -- Space Bar hidden until mod+w reveals it over the windows
+      -- ("always" visibility can never hide, which is why toggle_reveal
+      -- did nothing). No reserve: a hidden bar's strip stays carved out
+      -- of layouts otherwise, which is why bsp's bottom gap was 21pt
+      -- against 10pt sides
       space_bar.set_visibility("hidden")
       space_bar.set_reserve(false)
+      -- app bar floats over the windows too; no strip carved out while
+      -- it reveals (a shared edge frees it only when both reserve nothing)
+      app_bar.set_reserve(false)
       -- 5.0 bar rework: no more Space dots, an outline marks the active
       -- one, empty ones stay out of the way
       space_bar.set_active_indicator("outline")
       space_bar.set_hide_empty(true)
-      kiwishelf.set_alignment("center")
-      kiwishelf.set_outer_margin(0)
       monocle.set_app_bar_visibility("hidden")
       scroll.set_app_bar_visibility("hidden")
 
@@ -210,8 +256,7 @@ let
         o = ''kiwihub.show("windows")'';
         slash = ''kiwihub.show("windows")'';
         apostrophe = "KiwiDesk.pocket()";
-        w = "space_bar.toggle_reveal()";
-        b = "app_bar.toggle_reveal()";
+        w = "space_bar.toggle_reveal(); pcall(app_bar.toggle_reveal)";
         "return" = ''KiwiDesk.focus_or_spawn("net.kovidgoyal.kitty")'';
       }}
 
@@ -243,7 +288,7 @@ let
       ${digitBinds "move_to_space_and_follow" "shift+"}
 
       -- special layer (mod+;): hjkl resize, shift+hjkl nudge
-      -- floats, c center, ,/. (</>) kbd backlight, g/b bars,
+      -- floats, c center, ,/. (</>) kbd backlight,
       -- p the pocket list, esc/return exit. Layers match bare
       -- keys only, so release caps after mod+; or ,/. and esc
       -- won't fire
@@ -257,8 +302,6 @@ let
         "shift+l" = ''KiwiDesk.move_floating("x", 40)'';
         "shift+j" = ''KiwiDesk.move_floating("y", 40)'';
         "shift+k" = ''KiwiDesk.move_floating("y", -40)'';
-        g = "space_bar.toggle_reveal()";
-        b = "app_bar.toggle_reveal()";
         # d opens the Mission Control-like hub, then drops the layer.
         # mod+d and Cmd+d collide with app hotkeys, so the layer is
         # the only entry point: mod+; then d
@@ -282,7 +325,16 @@ let
       -- scheme to learn. bare (no keys) gestures fire without caps.
       gesture.bind("drag", "${mod}", "move")
       gesture.bind("drag", "${mod}+shift", "resize")
-      gesture.bind("swipe3", "${mod}", "focus")
+      -- the panel's ⌃⌥ gesture rows on the Hyperkey chord: wheel walks
+      -- the window list, 3-finger up is the Desktop overview (sides stay
+      -- focus, down stays focus down), 4-finger pinch the window switcher
+      gesture.bind("swipe3", "${mod}", {
+        left_right = "focus",
+        up = 'kiwihub.show("desktops")',
+        down = 'KiwiDesk.focus("down")',
+      })
+      gesture.bind("wheel", "${mod}", "walk")
+      gesture.bind("pinch_together4", "${mod}", 'kiwihub.show("windows")')
       -- taps bind Lua since 6.x, not action names
       gesture.bind("tap3", "", function() KiwiDesk.focus_space_last() end)
     '';
