@@ -23,6 +23,11 @@
       remapCapsLockToEscape = false;
     };
     defaults.CustomUserPreferences."com.apple.HIToolbox".AppleFnUsageType = 0;
+    # 3 = Never auto-hide the menu bar (0 Always, 1 On Desktop Only,
+    # 2 In Full Screen Only). nix-darwin only writes the plist;
+    # ControlCenter reads it at start, so after changing this value
+    # run: killall ControlCenter
+    defaults.CustomUserPreferences."com.apple.controlcenter".AutoHideMenuBarOption = 3;
     defaults = {
       # aerospace https://nikitabobko.github.io/AeroSpace/guide#a-note-on-displays-have-separate-spaces
       # for aerospace turn this true and for yabai turn this false
