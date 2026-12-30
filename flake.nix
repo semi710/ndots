@@ -16,9 +16,11 @@
   # lantian attic - the primary stays. Re-add when its DNS stabilizes.
   # (Same story as cache.nixos.asia, removed 2026-10-31 for TCP timeouts.)
   nixConfig = {
+    # slash-free urls only: ncro probes <url>/nix-cache-info and a trailing
+    # slash doubles it into a 404 that marks the cache DOWN
     extra-substituters = [
       "https://nix-community.cachix.org"
-      "https://cache.nixos.org/"
+      "https://cache.nixos.org"
       "https://nvix.cachix.org"
       "https://nija.cachix.org"
       "https://hyprland.cachix.org"

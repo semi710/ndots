@@ -24,7 +24,7 @@ let
   # ncro tie-breakers when two upstreams race within 10% latency (lower
   # wins); unmapped caches default to 20
   priorities = {
-    "https://cache.nixos.org/" = 10;
+    "https://cache.nixos.org" = 10;
     "https://nvix.cachix.org" = 10; # ours - win ties over third-party caches
     "https://nija.cachix.org" = 10;
     "https://nix-community.cachix.org" = 15;
