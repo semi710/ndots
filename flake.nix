@@ -23,6 +23,7 @@
       "https://nija.cachix.org"
       "https://hyprland.cachix.org"
       "https://cache.lantian.pub/lantian"
+      "https://cache.manic.systems"
       "https://cache.numtide.com"
     ];
     extra-trusted-public-keys = [
@@ -32,6 +33,7 @@
       "nija.cachix.org-1:wJRNRxBn1M1SAgzVv5ZAMe07ky6bkSSznMH0tEOFdcA="
       "hyprland.cachix.org-1:a7pgxzMz7+chwVL3/pzj6jIBMioiJM7ypFP8PwtkuGc="
       "lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ="
+      "cache.manic.systems-1:s6OZanN8Us8vRi0jVivP3qlMn0cYHBjBALKrNe5nH8s="
       "niks3.numtide.com-1:DTx8wZduET09hRmMtKdQDxNNthLQETkc/yaX7M4qK0g="
     ];
   };

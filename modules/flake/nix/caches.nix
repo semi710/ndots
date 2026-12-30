@@ -31,6 +31,9 @@ let
     "https://cache.numtide.com" = 20;
     "https://hyprland.cachix.org" = 30;
     "https://cache.lantian.pub/lantian" = 40;
+    # manic-systems org cache: serves ncro (and their other tools), so hosts
+    # skip its Rust compile entirely
+    "https://cache.manic.systems" = 30;
   };
 
   # zipListsWith truncates silently on drift, so the length assert is the
