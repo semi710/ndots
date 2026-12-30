@@ -47,9 +47,10 @@
   homebrew = {
     enable = true;
     onActivation = {
-      # never upgrade on activation: casks upgrade themselves in-app, and one
-      # failing CDN (whatsapp's has reset connections) fails the whole deploy
-      upgrade = false;
+      # upgrade brews and non-auto-updating casks at activation; the
+      # self-updating casks (whatsapp etc.) stay skipped unless greedy,
+      # so their CDNs cannot fail the deploy
+      upgrade = true;
       autoUpdate = true;
       cleanup = "zap";
       # Homebrew >= 4.5 requires --force-cleanup for brew bundle install --cleanup --zap
