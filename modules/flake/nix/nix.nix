@@ -20,6 +20,13 @@
     };
 
     settings = {
+      # flake nixConfig (the cache bootstrap lists in flake.nix) applies
+      # without the per-value y/N prompt, including on future list changes.
+      # This trusts every flake built here to pick substituters - signature
+      # verification still applies, but a malicious repo could add its own
+      # key. Default-on prompt behavior exists for that reason; we accept
+      # the tradeoff for a personal fleet.
+      accept-flake-config = true;
       nix-path = [
         "nixpkgs=${flake.inputs.nixpkgs}"
         "nixpkgs-stable=${flake.inputs.nixpkgs-stable}"

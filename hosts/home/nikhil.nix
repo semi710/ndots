@@ -14,6 +14,10 @@ in
     flake.homeModules.default
     flake.homeModules.ai
     flake.homeModules.stylix
+    # nix settings (cache chain, accept-flake-config) via the shared nix
+    # module - standalone home has no system /etc/nix/nix.conf to carry
+    # them, so they land in ~/.config/nix/nix.conf instead
+    flake.flakeModules.nix
   ];
   stylix.cliOnly = true;
 
