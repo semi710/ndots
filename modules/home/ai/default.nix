@@ -448,13 +448,15 @@ in
       # server plugins, installed by opencode itself from npm on reload:
       # cc-safety-net blocks destructive shell + secret reads (posix = zsh),
       # failover rotates provider api keys on rate limits (dormant until keys
-      # are configured in its options)
+      # are configured in its options), caveman compresses reply prose
+      # (/caveman lite|full|ultra|off, persists in the server db)
       plugins = [
         {
           package = "cc-safety-net@latest";
           options.shell = "posix";
         }
         "opencode-failover"
+        "@mumme-it/opencode-caveman@1"
       ];
       provider.opencode.options.apiKey = "{env:OPENCODE_API_KEY}";
       provider.openrouter.options.apiKey = "{env:OPENROUTER_API_KEY}";
