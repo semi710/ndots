@@ -100,6 +100,38 @@
     };
   };
 
+  # Zen 1.25 Space Routing decides where external links land, and its
+  # stock default is a Little Zen companion window, which KiwiDesk
+  # tiles as a full window. The setting is a mozLz4 JSON in the
+  # profile, not a pref, so user.js cannot reach it - bootstrap the
+  # file instead. Zen owns the file after first write; delete it and
+  # re-activate to reset.
+  home.activation.zenSpaceRouting =
+    let
+      routingFile =
+        pkgs.runCommand "zen-space-routing.jsonlz4"
+          {
+            nativeBuildInputs = [ (pkgs.python3.withPackages (ps: [ ps.lz4 ])) ];
+          }
+          ''
+            export OUT=$out
+            python3 <<'PY'
+            import json, lz4.block, os
+            data = json.dumps({
+                "routes": [],
+                "defaultRouteExternal": "most-recent-space",
+            }).encode()
+            with open(os.environ["OUT"], "wb") as f:
+                f.write(b"mozLz40\0" + lz4.block.compress(data))
+            PY
+          '';
+    in
+    lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      profile="$HOME/Library/Application Support/zen/Profiles/default"
+      mkdir -p "$profile"
+      cp -n ${routingFile} "$profile/zen-space-routing.jsonlz4"
+    '';
+
   xdg.mimeApps =
     let
       value =
