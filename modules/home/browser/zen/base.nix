@@ -79,6 +79,18 @@
         # (glacambre/firenvim TROUBLESHOOTING.md "Local Network Access")
         "network.lna.websocket.enabled" = false;
       };
+
+      # frostybiscuit/transparent-zen: drop the plate behind the
+      # transparent website area so pages float over the wallpaper
+      userChrome = ''
+        :root:not([inDOMFullscreen="true"]):not([chromehidden~="location"]):not([chromehidden~="toolbar"]) {
+          & #tabbrowser-tabbox #tabbrowser-tabpanels .browserSidebarContainer {
+            & browser[transparent="true"] {
+              background: none !important;
+            }
+          }
+        }
+      '';
     };
 
     policies = {
