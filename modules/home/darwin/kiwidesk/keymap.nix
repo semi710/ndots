@@ -270,6 +270,9 @@ let
         a = "KiwiDesk.toggle_sticky()";
         m = "KiwiDesk.toggle_maximized()";
         v = "kiwivision.toggle()";
+        # omniwm-trial carryover: Hyper+Shift+O toggled Overview there;
+        # kiwihub.show is itself a toggle (closes the side if it is open)
+        o = ''kiwihub.show("desktops")'';
         apostrophe = "KiwiDesk.toggle_pocket_window()";
         z = "KiwiDesk.redo_layout()";
         "0" = "KiwiDesk.focus_space_forward()";
@@ -352,8 +355,8 @@ in
         toggles displays, q closes, z/shift+z undo/redo layout, m
         cycles bsp/monocle (both with the 10pt gaps), s the view
         picker, o the window switcher, ; the special layer (resize, nudge,
-        center, ,/. (</>) kbd backlight, p the pocket list), shift+f/a/m/v float/sticky/maximize/vision,
-        g/b the bars, ' pocket, / the window
+        center, ,/. (</>) kbd backlight, p the pocket list), shift+f/a/m/v/o float/sticky/maximize/vision/Desktop overview,
+        w the bars (both), ' pocket, / the window
         switcher. Also sets a 2pt focus border and the float rules.
       '';
     };
