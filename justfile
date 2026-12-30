@@ -1,76 +1,45 @@
-set positional-arguments
-
-# Sync app configs into misc/ and push. Each app exports its live state to
-# its snapshot: no override file sits in the app's config dir, so the app
-# always runs on its own defaults and this is pure versioning (restore with
-# the app's import).
-app-sync app="vorssaint":
+# Sync the vorssaint settings snapshot in misc/ and push. The app exports
+# its live state: no override file sits in its config dir, so it runs on
+# its own defaults and the snapshot is pure versioning (restore with the
+# app's import).
+app-sync: app-sync-stage
     #!/usr/bin/env bash
     set -euo pipefail
-    tmp=$(mktemp)
-    trap 'rm -f "$tmp"' EXIT
-    just _app-export {{app}} "$tmp"
-    mkdir -p misc/vorssaint
-    cp "$tmp" misc/vorssaint/settings.plist
-    git add misc/
-    if git diff --cached --quiet; then
+    if git diff --cached --quiet -- misc/vorssaint/settings.plist; then
       echo "app-sync: no changes"
       exit 0
     fi
-    git commit -m "chore(apps): sync {{app}} config"
+    git commit -m "chore(apps): sync vorssaint config" -- misc/vorssaint/settings.plist
     git push
 
-# Dry sync: export the live config to a temp file and report whether the
-# snapshot in misc/ drifted. Also wired as the pre-commit hint hook
-# (parts/default.nix); never exits non-zero.
-app-sync-dry app="vorssaint":
+# Stage live vorssaint config drift into misc/ so it rides the next commit
+# (pre-commit drift hook, parts/default.nix). Commit and push stay manual
+# (just app-sync). Never fails - a missing app just skips.
+app-sync-stage:
     #!/usr/bin/env bash
     set -euo pipefail
     tmp=$(mktemp)
     trap 'rm -f "$tmp"' EXIT
-    just _app-export {{app}} "$tmp"
-    if git diff --no-index --quiet misc/vorssaint/settings.plist "$tmp"; then
-      echo "app-sync: no changes"
-    else
-      echo "hint: {{app}} settings drifted - run 'just app-sync {{app}}' before you forget"
-    fi
-
-# Stage the live app config into misc/ so drift rides the next commit.
-# Wired as the pre-commit drift hook (parts/default.nix): commit and push
-# stay manual (just app-sync). Never fails - a missing app just skips.
-app-sync-stage app="vorssaint":
-    #!/usr/bin/env bash
-    set -euo pipefail
-    tmp=$(mktemp)
-    trap 'rm -f "$tmp"' EXIT
-    if ! just _app-export {{app}} "$tmp" >/dev/null 2>&1; then
+    if ! just _app-export "$tmp" >/dev/null 2>&1; then
       exit 0
     fi
-    if git diff --no-index --quiet "misc/{{app}}/settings.plist" "$tmp" 2>/dev/null; then
+    if git diff --no-index --quiet misc/vorssaint/settings.plist "$tmp" 2>/dev/null; then
       exit 0
     fi
-    mkdir -p "misc/{{app}}"
-    cp "$tmp" "misc/{{app}}/settings.plist"
-    git add "misc/{{app}}/settings.plist"
-    echo "app-sync: staged misc/{{app}}/settings.plist drift"
+    mkdir -p misc/vorssaint
+    cp "$tmp" misc/vorssaint/settings.plist
+    git add misc/vorssaint/settings.plist
+    echo "app-sync: staged misc/vorssaint/settings.plist drift"
 
-# Export an app's live config, canonicalized, to the given path. The raw
-# export shuffles JSON key order between runs; canonicalize (sorted keys +
-# sorted JSON-in-string values) so the file is byte-stable and diff-based
-# guards mean something.
-_app-export app out:
+# Export the live vorssaint config, canonicalized, to the given path. The
+# raw export shuffles JSON key order between runs; canonicalize (sorted
+# keys + sorted JSON-in-string values) so the file is byte-stable and
+# diff-based guards mean something.
+_app-export out:
     #!/usr/bin/env bash
     set -euo pipefail
-    case "{{app}}" in
-      vorssaint)
-        /Applications/Vorssaint.app/Contents/MacOS/Vorssaint --export-settings "{{out}}" >/dev/null
-        python3 misc/vorssaint/canonicalize.py "{{out}}" > "{{out}}.c" && mv "{{out}}.c" "{{out}}"
-        ;;
-      *)
-        echo "app-sync: unknown app '{{app}}'"
-        exit 1
-        ;;
-    esac
+    /Applications/Vorssaint.app/Contents/MacOS/Vorssaint --export-settings "{{out}}" >/dev/null
+    python3 misc/vorssaint/canonicalize.py "{{out}}" > "{{out}}.c" && mv "{{out}}.c" "{{out}}"
 
 # Deploy - auto-detects local or remote, NixOS or home-manager:
 #   just deploy                            → current machine (darwin/nixos/HM)
@@ -87,8 +56,7 @@ deploy target="" commit="" port="":
         elif [ -f /etc/NIXOS ]; then \
             nh os switch .; \
         else \
-            sys=$(nix eval --impure --raw --expr builtins.currentSystem); \
-            nix build --accept-flake-config .#legacyPackages.$sys.homeConfigurations.$(whoami).activationPackage && ./result/activate; \
+            just home "$(whoami)"; \
         fi; \
     else \
         t="{{target}}"; u=""; h="$t"; \
@@ -104,13 +72,15 @@ deploy target="" commit="" port="":
                 *) c="$a";; \
             esac; \
         done; \
-        pf=""; [ -n "$p" ] && pf="-p $p"; \
+        pf=${p:+-p $p}; \
         cm="-o ControlMaster=auto -o ControlPath=/tmp/just-deploy-%r@%h:%p -o ControlPersist=300 -o ServerAliveInterval=30 -o ServerAliveCountMax=20"; \
-        info=$(ssh $cm -o ConnectTimeout=10 $pf "$t" 'echo "$(test -f /etc/NIXOS && echo yes || echo no):$(hostname -s):$(uname -s)"' 2>/dev/null) || \
+        sshc="ssh $cm -o ConnectTimeout=10 $pf"; \
+        info=$($sshc "$t" 'echo "$(test -f /etc/NIXOS && echo yes || echo no):$(hostname -s):$(uname -s):$(uname -m)"' 2>/dev/null) || \
             { echo "✗ can't reach $t on port $p"; exit 1; }; \
         is_nixos=$(echo "$info" | cut -d: -f1); \
         rh=$(echo "$info" | cut -d: -f2); \
         os=$(echo "$info" | cut -d: -f3); \
+        arch=$(echo "$info" | cut -d: -f4); \
         if [ "$is_nixos" = "yes" ]; then \
             if [ -n "$c" ]; then echo "✗ commit pinning is HM-only for now"; exit 1; fi; \
             if [ -z "$u" ]; then \
@@ -132,10 +102,10 @@ deploy target="" commit="" port="":
                 tar -xf "$d/ref.tar" -C "$d" && rm -f "$d/ref.tar"; \
                 src="$d"; \
             fi; \
-            rsync -az --delete --exclude='.git' --exclude='result' --exclude='.direnv' -e "ssh $cm $pf" "$src"/ "$u@$h:/tmp/ndots/"; \
+            rsync -az --delete --exclude='.git' --exclude='result' --exclude='.direnv' -e "$sshc" "$src"/ "$u@$h:/tmp/ndots/"; \
             [ -n "$d" ] && rm -rf "$d"; \
-            ssh $cm -o ConnectTimeout=10 $pf "$u@$h" \
-                "cd /tmp/ndots && NIX_CONFIG='accept-flake-config = true' nix build .#legacyPackages.x86_64-linux.homeConfigurations.$u.activationPackage && ./result/activate"; \
+            $sshc "$u@$h" \
+                "cd /tmp/ndots && NIX_CONFIG='accept-flake-config = true' nix build .#legacyPackages.$arch-linux.homeConfigurations.$u.activationPackage && ./result/activate"; \
         else \
             echo "✗ $os on $h - remote deploy not supported"; exit 1; \
         fi; \
@@ -175,9 +145,9 @@ doc:
 fmt:
     treefmt
 
-# Update flake lock
-update:
-    nix flake update
+# Update flake lock (all inputs, or one: just update s-ai)
+update input="":
+    nix flake update {{input}}
 
 # Eval every deploy target - host toplevels and local home configs. nix
 # flake check does NOT evaluate these, which is how nixpkgs rename fallout

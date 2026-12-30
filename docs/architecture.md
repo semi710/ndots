@@ -198,8 +198,10 @@ The [`justfile`](https://github.com/casey/just) provides deployment and maintena
 | `just iso` | Build installer ISO (`nix build .#iso`) |
 | `just doc` | Serve docs locally on a random port |
 | `just fmt` | Format nix files with treefmt |
-| `just update` | Update flake lock |
-| `just check` | `nix flake check` (eval all configs) |
+| `just update [input]` | Update flake lock (all inputs, or one) |
+| `just check` | Eval every deploy target (home, nixos, darwin configs) - `nix flake check` does not cover these |
+| `just app-sync` | Commit + push the vorssaint settings snapshot in misc/ (drift is auto-staged by the pre-commit hook) |
+| `just zmk` / `just zmk-build` | Fetch ZMK firmware from zmk-config CI / build it locally |
 | `just gc` | Garbage collect all profiles (`nh clean all`) |
 
 The `deploy` command auto-detects platform: Darwin runs `nh darwin switch . -H jp-mbp`, NixOS runs `nh os switch .`. Remote hosts use `--target-host` + `--elevation-strategy passwordless`.
