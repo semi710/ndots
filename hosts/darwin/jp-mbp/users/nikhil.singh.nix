@@ -253,7 +253,6 @@ in
     "hermes/env" = { };
     "tokens/ai/freeai" = { };
     "tokens/ai/gemini" = { };
-    "tokens/ai/openai" = { };
     "tokens/ai/openrouter" = { };
     "tokens/ai/opencode-zen" = { };
     "tokens/github" = { };
@@ -296,8 +295,6 @@ in
   };
 
   home.sessionVariables = {
-    OPENAI_API_BASE = "https://api.githubcopilot.com";
-    OPENAI_API_KEY = "$(cat ${config.sops.secrets."tokens/ai/openai".path})";
     OPENROUTER_API_KEY = "$(cat ${config.sops.secrets."tokens/ai/openrouter".path})";
     OPENCODE_API_KEY = "$(cat ${config.sops.secrets."tokens/ai/opencode-zen".path})";
     FREEAI_API_KEY = "$(cat ${config.sops.secrets."tokens/ai/freeai".path})";
