@@ -43,7 +43,6 @@ let
     "ical"
     "imageoptim"
     "kandji"
-    "karabiner"
     "lulu"
     "mail"
     "maps"

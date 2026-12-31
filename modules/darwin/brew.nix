@@ -13,7 +13,7 @@
       "fliqlo"
       "frankea/whisky/whisky"
       "google-gemini"
-      "homerow"
+      # "homerow" # neru (nix) replaces it
       # "hyperkey" # vorssaint has hyperkey
       "imageoptim"
       "impactor"

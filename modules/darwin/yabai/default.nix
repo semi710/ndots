@@ -70,7 +70,6 @@ let
     "Wallnetic"
     "Calculator"
     "Kaset"
-    "Karabiner-Elements"
     "Screen Sharing"
     "iPhone Mirroring"
     "ical"
