@@ -2681,11 +2681,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798648954,
-        "narHash": "sha256-JlJhUcGtsg01cSJGzzdQfUxxlCAzS2A5U7tr+5BHsvY=",
+        "lastModified": 1798710376,
+        "narHash": "sha256-m11p7QSEhDNupyfudpW0a8oat/pe8IEIHFOgBZZ7Y6E=",
         "owner": "semi710",
         "repo": "s-ai",
-        "rev": "a4e6d2945df703e45796c3733797d68354dfca16",
+        "rev": "cd397fd81a601c14998aacff84e7b6bc4717273d",
         "type": "github"
       },
       "original": {
