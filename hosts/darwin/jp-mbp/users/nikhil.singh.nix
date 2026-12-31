@@ -300,6 +300,10 @@ in
   # comes from homeModules.editor
   nvix.variant = "full";
   ndots.ai.mcp.workServers = true;
+  # natalie db is per-machine (/.natalie stignored); jp-mbp additionally
+  # rides iCloud via the Obsidian container, so it stays the only
+  # iCloud-connected Mac running natalie - Apple devices are read-only
+  ndots.ai.mcp.natalie = true;
 
   # role routing: heavy models plan/review, cheap ones explore, sonnet
   # executes against the spec (small-model edits only pay off with a

@@ -30,12 +30,31 @@ let
       lifecycle = "lazy";
     };
   };
+
+  # natalie discovers its vault by walking up from cwd for
+  # .natalie/natalie.db, but opencode spawns MCP servers at the project
+  # root - pin the working directory to the vault instead
+  # the stignore guard keeps the per-machine rule structural (binary and
+  # ignore ship in one deploy): running natalie before the machine's
+  # deploy would announce the SQLite db to syncthing peers - fail loud
+  # instead. Private vaults carry no .stignore and pass untouched.
+  natalieServer = pkgs.writeShellScriptBin "natalie-server" ''
+    cd "''${NATALIE_VAULT:-$HOME/.notes}"
+    if [ -f .stignore ] && ! grep -qx '/.natalie' .stignore; then
+      echo "natalie-server: vault .stignore lacks /.natalie - deploy this machine first or the synced SQLite db will corrupt" >&2
+      exit 1
+    fi
+    exec "${lib.getExe' pkgs.agent-natalie "natalie-server"}" "$@"
+  '';
 in
 {
   imports = [ inputs.s-ai.homeModules.s-ai ];
 
   options.ndots.ai.mcp.workServers =
     lib.mkEnableOption "work-specific MCP servers (github, newton-hs-prod)";
+
+  options.ndots.ai.mcp.natalie =
+    lib.mkEnableOption "natalie vault MCP server (single machine per synced vault: natalie.db is SQLite WAL)";
 
   config = {
     home.packages = [
@@ -265,7 +284,11 @@ in
         "app.display.reset" = [ ];
       };
 
-      mcp.servers = lib.mkIf config.ndots.ai.mcp.workServers workServers;
+      mcp.servers =
+        (lib.optionalAttrs config.ndots.ai.mcp.workServers workServers)
+        // (lib.optionalAttrs config.ndots.ai.mcp.natalie {
+          natalie.command = lib.getExe natalieServer;
+        });
     };
 
     # v2 terminal-client prefs, rendered into cli.json by the s-ai module

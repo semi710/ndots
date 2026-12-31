@@ -45,6 +45,8 @@ in
     environmentFile = "${config.home.homeDirectory}/.opencode.env";
   };
   ndots.ai.mcp.workServers = true;
+  # local natalie db - /.natalie is stignored, every machine owns its index
+  ndots.ai.mcp.natalie = true;
 
   programs.git = {
     settings = {
