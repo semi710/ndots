@@ -29,6 +29,18 @@ in
   agent-natalie = selfPkgs.agent-natalie;
   neru = selfPkgs.neru;
   uvim = selfPkgs.uvim;
+
+  # nixpkgs carries 0.10.5; bump to the current release so keycastr leaves
+  # homebrew entirely (cleanup=zap deletes prefs domains with the cask -
+  # see the 2026-12-31 incident). Same prebuilt-zip shape upstream.
+  # FIXME: drop when nixpkgs keycastr >= 0.11.1
+  keycastr = prev.keycastr.overrideAttrs (old: {
+    version = "0.11.1";
+    src = prev.fetchurl {
+      url = "https://github.com/keycastr/keycastr/releases/download/v0.11.1/KeyCastr.app.zip";
+      hash = "sha256-cft92QqbuW3imQSZ2igM4D4Ty9VZp3R3UVGRhkl3plw=";
+    };
+  });
   kblight = selfPkgs.kblight;
   modern-glass = selfPkgs.modern-glass;
   vpn-split = selfPkgs.vpn-split;

@@ -17,7 +17,7 @@
       # "hyperkey" # vorssaint has hyperkey
       "imageoptim"
       "impactor"
-      "keycastr"
+      # "keycastr" # nix overlay (overlays/packages.nix) replaces it
       "localsend"
       "maccy" # vorssaint has clipboard (but maccy is best)
       "numi"

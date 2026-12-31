@@ -175,6 +175,9 @@ in
       export BITBUCKET_USERNAME="$(cat ${config.sops.secrets."bitbucket/username".path})"
       exec ${lib.getExe bitbucket-cli} "$@"
     '')
+    # keystroke visualizer (nix overlay bump 0.11.1 - off homebrew so zap
+    # can never delete its prefs domain again)
+    keycastr
   ];
 
   services.syncthing = {
