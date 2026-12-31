@@ -70,7 +70,9 @@ in
     if [ -L "$HOME/.notes/.stignore" ]; then
       run rm -f "$HOME/.notes/.stignore"
     fi
-    run sh -c 'mkdir -p "$HOME/.notes" && printf "/.obsidian\n" > "$HOME/.notes/.stignore"'
+    # /.natalie = agent-natalie SQLite WAL db - per-machine, never synced
+    # (concurrent writers corrupt it; each host builds its own index)
+    run sh -c 'mkdir -p "$HOME/.notes" && printf "/.obsidian\n/.natalie\n" > "$HOME/.notes/.stignore"'
     run chmod 644 "$HOME/.notes/.stignore"
   '';
 }
