@@ -120,7 +120,9 @@
 
     # KiwiDesk tiling WM: official packages + Home Manager module
     # (github.com/KiwiCanopy/nix). Bump with: `nix flake update kiwicanopy`.
-    kiwicanopy.url = "github:KiwiCanopy/nix";
+    # FIXME: PR 4 pin (structured settings, layers, lua bindings);
+    # revert to github:KiwiCanopy/nix when it merges
+    kiwicanopy.url = "github:KiwiCanopy/nix/pull/4/head";
 
     # nix-index; `,` command available
     nix-index-database.url = "github:nix-community/nix-index-database";

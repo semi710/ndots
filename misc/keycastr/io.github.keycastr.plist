@@ -25,7 +25,7 @@
 	<key>alwaysShowPrefs</key>
 	<false/>
 	<key>minimal.anchorX</key>
-	<real>259</real>
+	<real>260</real>
 	<key>minimal.bezelColor</key>
 	<data>
 	YnBsaXN0MDDUAQIDBAUGBwpYJHZlcnNpb25ZJGFyY2hpdmVyVCR0b3BYJG9iamVjdHMS
@@ -57,7 +57,7 @@
 	<key>minimal.fontSize</key>
 	<real>26.246527777777779</real>
 	<key>minimal.originY</key>
-	<real>7</real>
+	<real>11</real>
 	<key>minimal.textColor</key>
 	<data>
 	YnBsaXN0MDDUAQIDBAUGBwpYJHZlcnNpb25ZJGFyY2hpdmVyVCR0b3BYJG9iamVjdHMS
