@@ -34,10 +34,11 @@ let
       };
     };
     hotkeys = {
-      "Ctrl+Alt+Cmd+f" = "hints --action left_click";
       # whole-desktop hints: vision OCR scans every visible window,
-      # searchable with /, where axtree stays focused-window only
-      "Ctrl+Alt+Cmd+Shift+f" = "hints --action left_click --strategy vision --capture-scope screen";
+      # searchable with /, where axtree stays focused-window only.
+      # Focused-window axtree hints live in the KiwiDesk special
+      # layer (mod+; then f) - mod+shift+f belongs to float toggle
+      "Ctrl+Alt+Cmd+f" = "hints --action left_click --strategy vision --capture-scope screen";
       # [hotkeys] merges over defaults instead of replacing them - kill
       # the stock chords or they hijack Cmd+Shift+B/C/G/S globally
       "Primary+Shift+B" = "__disabled__";

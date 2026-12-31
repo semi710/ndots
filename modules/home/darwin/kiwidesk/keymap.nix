@@ -378,12 +378,14 @@ let
       # shift+D deletes the focused Space when it has no windows
       "shift+d".lua = "delete_space_if_empty(); ${layerOff}";
       # neru cursor modes ride the layer as their leader: g grid,
-      # shift+g recursive grid, b bisect, s scroll (hints = mod+f
-      # direct, it is the frequent one)
+      # shift+g recursive grid, b bisect, s scroll, f focused-window
+      # hints (whole-desktop vision hints = mod+f direct, it is the
+      # frequent one)
       "g".lua = ''KiwiDesk.exec("${lib.getExe pkgs.neru} grid"); ${layerOff}'';
       "shift+g".lua = ''KiwiDesk.exec("${lib.getExe pkgs.neru} recursive_grid"); ${layerOff}'';
       "b".lua = ''KiwiDesk.exec("${lib.getExe pkgs.neru} bisect"); ${layerOff}'';
       "s".lua = ''KiwiDesk.exec("${lib.getExe pkgs.neru} scroll"); ${layerOff}'';
+      "f".lua = ''KiwiDesk.exec("${lib.getExe pkgs.neru} hints --action left_click"); ${layerOff}'';
       # neru vim mode = screen-text tool: v = focused window, shift+v =
       # whole desktop (OCR capture). Use for selecting/copying text in
       # non-editable places; daily field editing stays with uvim (AX
