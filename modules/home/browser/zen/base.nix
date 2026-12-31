@@ -31,14 +31,13 @@
       mods = [
         "fd24f832-a2e6-4ce9-8b19-7aa888eb7f8e" # Quietify - Visualizer animation for mute button
         "599a1599-e6ab-4749-ab22-de533860de2c" # Pimp your PiP - PiP tweaks and upgrades
-        "642854b5-88b4-4c40-b256-e035532109df" # Transparent Zen - Transparent backgrounds
         "72f8f48d-86b9-4487-acea-eb4977b18f21" # Better CtrlTab Panel - CtrlTab customization
         "e51b85e6-cef5-45d4-9fff-6986637974e1" # Smaller Zen Toast - Less distracting notifications
         "81fcd6b3-f014-4796-988f-6c3cb3874db8" # Zen Context Menu - Declutter right-click menu
         "bc25808c-a012-4c0d-ad9a-aa86be616019" # Sleek Border - Subtle opacity borders
         # FIXME: floating urlbar briefly paints black/misaligned during its
-        # animation - Transparent Zen + Cleaned URL Bar compositing race
-        # (zen-browser/desktop#4604, #8559); drop one mod once fixed upstream
+        # animation - Cleaned URL Bar compositing race
+        # (zen-browser/desktop#4604, #8559); drop the mod once fixed upstream
         "a5f6a231-e3c8-4ce8-8a8e-3e93efd6adec" # Cleaned URL Bar - Cleaner URL bar
         "8039de3b-72e1-41ea-83b3-5077cf0f98d1" # Trackpad Animation - Gesture animations
       ];
@@ -61,10 +60,6 @@
         "zen.window-sync.enabled" = true;
         "zen.window-sync.sync-only-pinned-tabs" = true;
 
-        # Transparency (required for Transparent Zen mod)
-        "browser.tabs.allow_transparent_browser" = true;
-        "zen.theme.gradient.show-custom-colors" = true;
-
         # UI preferences
         "browser.aboutConfig.showWarning" = false;
         "browser.newtabpage.enabled" = false;
@@ -79,18 +74,6 @@
         # (glacambre/firenvim TROUBLESHOOTING.md "Local Network Access")
         "network.lna.websocket.enabled" = false;
       };
-
-      # frostybiscuit/transparent-zen: drop the plate behind the
-      # transparent website area so pages float over the wallpaper
-      userChrome = ''
-        :root:not([inDOMFullscreen="true"]):not([chromehidden~="location"]):not([chromehidden~="toolbar"]) {
-          & #tabbrowser-tabbox #tabbrowser-tabpanels .browserSidebarContainer {
-            & browser[transparent="true"] {
-              background: none !important;
-            }
-          }
-        }
-      '';
     };
 
     policies = {

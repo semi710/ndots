@@ -60,12 +60,5 @@ in
       install_url = "https://addons.mozilla.org/firefox/downloads/latest/widegithub/latest.xpi";
       installation_mode = "normal_installed";
     };
-    # frostybiscuit Transparent Zen - page-level transparency for ~25
-    # curated sites plus a crawler for the rest; renders better than
-    # sameerasw's zen-internet, which it replaces
-    "{74186d10-f6f2-4f73-b33a-83bb72e50654}" = {
-      install_url = "https://addons.mozilla.org/firefox/downloads/latest/transparent-zen/latest.xpi";
-      installation_mode = "normal_installed";
-    };
   };
 }
