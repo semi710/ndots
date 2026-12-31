@@ -156,6 +156,11 @@ in
   home.packages = with pkgs; [
     iina
     sklauncher-beta
+    # Homerow replacement: recursive-grid/hints/scroll modes, no per-app setup
+    neru
+    # system-wide vim mode via Accessibility (replaces VimMode.spoon; jk is
+    # gone - uvim enters Normal on Esc or ctrl-[ only)
+    uvim
     vpn-split
     # office AI agent TUI (vendored npm tarball, see packages/xyne-cli.nix)
     xyne-cli
