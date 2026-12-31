@@ -66,4 +66,11 @@ in
   home.activation.neruConfigReload = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     run sh -c '${lib.getExe pkgs.neru} config reload >/dev/null 2>&1 || true'
   '';
+
+  # macOS login items are BTM state with no nix-darwin surface, so this
+  # idempotent registration is the declarative owner. Best-effort: osascript
+  # needs a GUI session and must not fail a headless deploy.
+  home.activation.neruLoginItem = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    run sh -c 'osascript -e "tell application \"System Events\" to if not (exists login item \"Neru\") then make login item at end with properties {path:\"$HOME/Applications/Home Manager Apps/Neru.app\", hidden:false}" >/dev/null 2>&1 || true'
+  '';
 }
