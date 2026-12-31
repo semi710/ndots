@@ -26,6 +26,7 @@ in
   sklauncher = selfPkgs.sklauncher;
   sklauncher-beta = selfPkgs.sklauncher-beta;
   bitbucket-mcp = selfPkgs.bitbucket-mcp;
+  agent-natalie = selfPkgs.agent-natalie;
   kblight = selfPkgs.kblight;
   modern-glass = selfPkgs.modern-glass;
   vpn-split = selfPkgs.vpn-split;
