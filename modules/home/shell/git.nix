@@ -51,6 +51,8 @@
         ".workmux.yaml"
         ".ua"
         ".understand-anything"
+        # playwright-mcp per-project output dir
+        ".playwright-mcp"
       ];
       lfs.enable = true;
       iniContent = {
