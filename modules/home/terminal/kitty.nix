@@ -1,4 +1,9 @@
-{ lib, flake, ... }:
+{
+  config,
+  lib,
+  flake,
+  ...
+}:
 with lib;
 let
   fontFeatureString =
@@ -72,6 +77,11 @@ in
           ${fontFeatureString "Neon"}
           map shift+enter send_text all \x1b[13;2u
           map ctrl+space send_text all \x00
+          # extraConfig renders AFTER the stylix theme include, settings
+          # before it - the theme re-sets these, so they must live here
+          tab_bar_background #${config.lib.stylix.colors.base00}
+          inactive_tab_background #${config.lib.stylix.colors.base00}
+          active_tab_background #${config.lib.stylix.colors.base01}
           # Monaspace carries no nerd/emoji glyphs; kitty's CoreText fallback
           # paints placeholder bullets for them. pin the ranges explicitly.
           symbol_map U+E000-U+F8FF JetBrainsMono Nerd Font
