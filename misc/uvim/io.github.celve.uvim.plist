@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>SUHasLaunchedBefore</key>
+	<true/>
+	<key>beliefsLastGood</key>
+	<string>{"schema":3,"beliefs":[{"rung":"com.tinyspeck.slackmacgap|app.slack.com|role:AXTextArea","fieldModel":1,"question":"insertText","provenance":{"tag":"e3.c3","learnedAt":"2026-12-31T06:10:39Z","build":"1.1.4 (135)"},"appVersion":"4.53.304","judgedUnder":"textContent","engineVersion":"45.6.0","answer":"broken","editor":"quill"}],"overrides":{}}</string>
+</dict>
+</plist>

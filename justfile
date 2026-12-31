@@ -9,6 +9,7 @@
 # registry:
 #   vorssaint - CLI settings export, version-only (app reimports itself)
 #   keycastr  - defaults domain io.github.keycastr, seeded on missing
+#   uvim      - defaults domain io.github.celve.uvim (autolearn beliefs), seeded on missing
 app-sync: app-sync-stage
     #!/usr/bin/env bash
     set -euo pipefail
@@ -28,6 +29,7 @@ app-sync-stage:
     set -euo pipefail
     just _app-sync-app vorssaint misc/vorssaint/settings.plist
     just _app-sync-app keycastr misc/keycastr/io.github.keycastr.plist
+    just _app-sync-app uvim misc/uvim/io.github.celve.uvim.plist
 
 # Stage one app's live drift. Skips silently when the export fails
 # (app not installed) or the snapshot is already current.
@@ -56,6 +58,14 @@ _app-export-vorssaint out:
     set -euo pipefail
     /Applications/Vorssaint.app/Contents/MacOS/Vorssaint --export-settings "{{out}}" >/dev/null
     python3 misc/vorssaint/canonicalize.py "{{out}}" > "{{out}}.c" && mv "{{out}}.c" "{{out}}"
+
+# Export the live uvim prefs domain. Same plutil pipeline as keycastr:
+# byte-stable, no canonicalizer. Carries the autolearn beliefs, so a fresh
+# machine does not have to re-learn where writes fail per app.
+_app-export-uvim out:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    plutil -convert xml1 ~/Library/Preferences/io.github.celve.uvim.plist -o "{{out}}"
 
 # Export the live keycastr prefs domain. plutil output is byte-stable
 # across cfprefsd rewrites (verified 2026-12-31: key order preserved), so

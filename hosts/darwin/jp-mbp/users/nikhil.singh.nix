@@ -21,6 +21,8 @@ in
     # (flake.homeModules.darwin + "/jankyborders.nix")
     (flake.homeModules.darwin + "/hammerspoon.nix")
     (flake.homeModules.darwin + "/keycastr.nix")
+    (flake.homeModules.darwin + "/neru.nix")
+    (flake.homeModules.darwin + "/uvim.nix")
 
     flake.homeModules.sops
     flake.homeModules.ai
