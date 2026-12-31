@@ -3,6 +3,7 @@
 # The store symlink means `neru config set` / config init cannot write the
 # file: tune here, redeploy, the activation hook reloads the daemon.
 {
+  config,
   lib,
   pkgs,
   ...
@@ -11,7 +12,27 @@ let
   # mod = the Vorssaint caps chord (ctrl+opt+cmd); the kiwidesk special
   # layer (mod+;) is the leader for grid/bisect/scroll and the layout
   # snapshot - see modules/home/darwin/kiwidesk/keymap.nix
+  # stylix gruvbox, so hints/grid match the desk (theme tokens drive
+  # every mode's UI colors; light maps to gruvbox-light literals since
+  # stylix speaks one scheme)
+  c = config.lib.stylix.colors;
   neruConfig = {
+    theme = {
+      dark = {
+        accent = "#4a4848";
+        accent_alt = "#${c.base0C}";
+        on_accent_alt = "#${c.base00}";
+        surface = "#${c.base00}";
+        text = "#${c.base05}";
+      };
+      light = {
+        accent = "#b57614";
+        accent_alt = "#427b58";
+        on_accent_alt = "#fbf1c7";
+        surface = "#ebdbb2";
+        text = "#3c3836";
+      };
+    };
     hotkeys = {
       "Ctrl+Alt+Cmd+f" = "hints --action left_click";
       # whole-desktop hints: vision OCR scans every visible window,
