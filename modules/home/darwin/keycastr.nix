@@ -6,8 +6,10 @@
 { lib, ... }:
 {
   home.activation.keycastrPrefs = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-    if ! defaults read io.github.keycastr >/dev/null 2>&1; then
-      run defaults import io.github.keycastr ${../../../misc/keycastr/io.github.keycastr.plist}
+    # /usr/bin prefix: HM activation PATH carries only nix binaries and
+    # defaults exists nowhere else
+    if ! /usr/bin/defaults read io.github.keycastr >/dev/null 2>&1; then
+      run /usr/bin/defaults import io.github.keycastr ${../../../misc/keycastr/io.github.keycastr.plist}
     fi
   '';
 }
