@@ -321,6 +321,12 @@ let
         "shift+g" = ''KiwiDesk.exec("${lib.getExe pkgs.neru} recursive_grid"); ${layerOff}'';
         b = ''KiwiDesk.exec("${lib.getExe pkgs.neru} bisect"); ${layerOff}'';
         s = ''KiwiDesk.exec("${lib.getExe pkgs.neru} scroll"); ${layerOff}'';
+        # neru vim mode = screen-text tool: v = focused window, shift+v =
+        # whole desktop (OCR capture). Use for selecting/copying text in
+        # non-editable places; daily field editing stays with uvim (AX
+        # writes, faster and exact) - neru vim felt clunky for typing
+        v = ''KiwiDesk.exec("${lib.getExe pkgs.neru} vim"); ${layerOff}'';
+        "shift+v" = ''KiwiDesk.exec("${lib.getExe pkgs.neru} vim --capture-scope screen"); ${layerOff}'';
         # layout snapshot: w writes the live arrangement (gaps, modes,
         # window positions, space list) to the "quick" profile, shift+w
         # loads it back. Profiles also auto-load per screen setup
