@@ -1,45 +1,69 @@
-# Sync the vorssaint settings snapshot in misc/ and push. The app exports
-# its live state: no override file sits in its config dir, so it runs on
-# its own defaults and the snapshot is pure versioning (restore with the
-# app's import).
+# app-sync: version control for GUI apps that cannot be configured
+# declaratively (no override file, no config the app reads at start).
+# Each registered app has an _app-export-<name> recipe; the pre-commit
+# drift hook stages live drift into misc/<name>/ on every commit, this
+# recipe commits and pushes. Restore is per app: defaults-domain apps
+# get a seed module (see modules/home/darwin/keycastr.nix), the rest
+# restore with their own import.
+#
+# registry:
+#   vorssaint - CLI settings export, version-only (app reimports itself)
+#   keycastr  - defaults domain io.github.keycastr, seeded on missing
 app-sync: app-sync-stage
     #!/usr/bin/env bash
     set -euo pipefail
-    if git diff --cached --quiet -- misc/vorssaint/settings.plist; then
+    if git diff --cached --quiet -- misc/; then
       echo "app-sync: no changes"
       exit 0
     fi
-    git commit -m "chore(apps): sync vorssaint config" -- misc/vorssaint/settings.plist
+    git commit -m "chore(apps): sync GUI app settings" -- misc/
     git push
 
-# Stage live vorssaint config drift into misc/ so it rides the next commit
-# (pre-commit drift hook, parts/default.nix). Commit and push stay manual
-# (just app-sync). Never fails - a missing app just skips.
+# Stage live config drift from every registered app into misc/ so it
+# rides the next commit (pre-commit drift hook, parts/default.nix).
+# Commit and push stay manual (just app-sync). Never fails - an app
+# that is missing or has no export just skips.
 app-sync-stage:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    just _app-sync-app vorssaint misc/vorssaint/settings.plist
+    just _app-sync-app keycastr misc/keycastr/io.github.keycastr.plist
+
+# Stage one app's live drift. Skips silently when the export fails
+# (app not installed) or the snapshot is already current.
+_app-sync-app app dest:
     #!/usr/bin/env bash
     set -euo pipefail
     tmp=$(mktemp)
     trap 'rm -f "$tmp"' EXIT
-    if ! just _app-export "$tmp" >/dev/null 2>&1; then
+    if ! just _app-export-{{app}} "$tmp" >/dev/null 2>&1; then
       exit 0
     fi
-    if git diff --no-index --quiet misc/vorssaint/settings.plist "$tmp" 2>/dev/null; then
+    mkdir -p "$(dirname "{{dest}}")"
+    if [ -f "{{dest}}" ] && git diff --no-index --quiet "{{dest}}" "$tmp" 2>/dev/null; then
       exit 0
     fi
-    mkdir -p misc/vorssaint
-    cp "$tmp" misc/vorssaint/settings.plist
-    git add misc/vorssaint/settings.plist
-    echo "app-sync: staged misc/vorssaint/settings.plist drift"
+    cp "$tmp" "{{dest}}"
+    git add "{{dest}}"
+    echo "app-sync: staged {{dest}} drift"
 
 # Export the live vorssaint config, canonicalized, to the given path. The
 # raw export shuffles JSON key order between runs; canonicalize (sorted
 # keys + sorted JSON-in-string values) so the file is byte-stable and
 # diff-based guards mean something.
-_app-export out:
+_app-export-vorssaint out:
     #!/usr/bin/env bash
     set -euo pipefail
     /Applications/Vorssaint.app/Contents/MacOS/Vorssaint --export-settings "{{out}}" >/dev/null
     python3 misc/vorssaint/canonicalize.py "{{out}}" > "{{out}}.c" && mv "{{out}}.c" "{{out}}"
+
+# Export the live keycastr prefs domain. plutil output is byte-stable
+# across cfprefsd rewrites (verified 2026-12-31: key order preserved), so
+# no canonicalization pass is needed. NSColor blobs stay opaque XML data.
+_app-export-keycastr out:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    plutil -convert xml1 ~/Library/Preferences/io.github.keycastr.plist -o "{{out}}"
 
 # Deploy - auto-detects local or remote, NixOS or home-manager:
 #   just deploy                            → current machine (darwin/nixos/HM)
