@@ -188,7 +188,6 @@ let
         "io.tailscale.ipn.macos",
         "com.sindresorhus.Gifski",
         "com.dwarvesv.minimalbar",
-        "org.pqrs.Karabiner-Elements",
       }
 
       -- iPhone Mirroring: unmanaged (ignore, not float) - KiwiDesk draws no
@@ -315,6 +314,18 @@ let
         d = ''kiwihub.show("desktops"); ${layerOff}'';
         # shift+D deletes the focused Space when it has no windows
         "shift+d" = "delete_space_if_empty(); ${layerOff}";
+        # neru cursor modes ride the layer as their leader: g grid,
+        # shift+g recursive grid, b bisect, s scroll (hints = mod+f
+        # direct, it is the frequent one)
+        g = ''KiwiDesk.exec("${lib.getExe pkgs.neru} grid"); ${layerOff}'';
+        "shift+g" = ''KiwiDesk.exec("${lib.getExe pkgs.neru} recursive_grid"); ${layerOff}'';
+        b = ''KiwiDesk.exec("${lib.getExe pkgs.neru} bisect"); ${layerOff}'';
+        s = ''KiwiDesk.exec("${lib.getExe pkgs.neru} scroll"); ${layerOff}'';
+        # layout snapshot: w writes the live arrangement (gaps, modes,
+        # window positions, space list) to the "quick" profile, shift+w
+        # loads it back. Profiles also auto-load per screen setup
+        w = ''KiwiDesk.save_profile("quick"); ${layerOff}'';
+        "shift+w" = ''KiwiDesk.load_profile("quick"); ${layerOff}'';
         c = "KiwiDesk.center_floating()";
         # the list's bare up/down/Return/Esc need the default layer
         p = "pocket.toggle_list(); ${layerOff}";
