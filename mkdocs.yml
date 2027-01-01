@@ -32,6 +32,7 @@ theme:
 nav:
   - Home: index.md
   - Architecture: architecture.md
+  - Project Templates: templates.md
   - Modules:
       - NixOS: modules/nixos.md
       - Home: modules/home.md

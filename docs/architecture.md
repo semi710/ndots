@@ -148,23 +148,28 @@ So `config.hm.programs.zsh.enable` is equivalent to `config.home-manager.users.<
 
 ## Overlays
 
-Overlays live in `overlays/` and are composed automatically:
+An overlay extends the `pkgs` set used by your configuration. Use it when
+several modules need the same tools. For one tool, prefer a
+[direct package reference](packages/index.md#using-packages) so the rest of
+your packages stay unchanged.
 
+- [`ndots.overlays.default`](https://github.com/semi710/ndots/blob/HEAD/overlays/default.nix) composes the configured overlays. It currently includes `packages`.
+- [`ndots.overlays.packages`](https://github.com/semi710/ndots/blob/HEAD/overlays/packages.nix) exposes selected ndots packages, `pkgs.stable` and overrides for existing packages such as `tmux`.
+
+To use the default overlay, add `inputs.ndots.url = "github:semi710/ndots";`
+to your flake. Bind `ndots` in the `outputs` argument and add this inline
+module to your existing `nixosSystem` module list:
+
+```nix
+({ pkgs, ... }: {
+  nixpkgs.overlays = [ ndots.overlays.default ];
+  environment.systemPackages = [ pkgs.copy ];
+})
 ```
-overlays/
-  default.nix     # composes all overlays via lib.composeManyExtensions
-  packages.nix    # exposes custom packages + stable nixpkgs + external overlays
-```
 
-`overlays/default.nix` composes:
-1. `overlays/packages.nix` - local custom packages (from `packages/`), `stable` nixpkgs, `opencode-vim` (with patched hashes), `appstream` + `telegram-desktop` Darwin build fixes
-2. `inputs.llm-agents.overlays.default` - AI agent tooling
-
-The overlay is applied globally via `nix-wire` so `pkgs.copy`, `pkgs.road-rage`, `pkgs.stremio-enhanced`, etc. are available everywhere.
-
-!!! tip "Accessing custom packages"
-    After the overlay, these are available as `pkgs.<name>`:
-    `copy`, `aria2tui`, `sklauncher`, `stremio-enhanced`, `airsync`, `hammerspoon`, `skhd-zig`, `road-rage`, `stable` (nixpkgs-stable), `putils` (utils flake), `opencode-vim`.
+The overlay changes the package set for all modules that use it. It does
+not install every package. Review the overrides before enabling it, and
+do not apply both `default` and `packages` together.
 
 ## How Packages Are Exposed
 

@@ -1,6 +1,6 @@
 # Custom Packages
 
-Custom packages live in `packages/` and are auto-discovered by nix-wire, exposed as `self.packages.${system}.<name>`. They're also re-exposed into `pkgs` via the overlay in `overlays/packages.nix`.
+`nix-wire` discovers custom packages in `packages/` and exports them as `ndots.packages.${system}.<name>`. The [overlay](../architecture.md#overlays) also makes selected packages available through `pkgs`.
 
 ## Available Packages
 
@@ -23,24 +23,27 @@ Custom packages live in `packages/` and are auto-discovered by nix-wire, exposed
 
 ## Using Packages
 
+Run a tool without installing it or importing the overlay. `copy` reads
+standard input and replaces the clipboard contents in an OSC52-compatible terminal.
+
 ```bash
-# Run directly from the flake
-nix run github:semi710/ndots#copy -- "hello"
-
-# Or in your own flake
-{
-  inputs.ndots.url = "github:semi710/ndots";
-  outputs = { self, nixpkgs, ndots, ... }: {
-    # Via overlay (recommended - gives pkgs.copy etc.)
-    nixpkgs.overlays = [ ndots.overlays.default ];
-
-    # Or directly
-    environment.systemPackages = [
-      ndots.packages.x86_64-linux.copy
-    ];
-  };
-}
+printf '%s' 'hello' | nix run github:semi710/ndots#copy
 ```
+
+To keep just that tool in a NixOS configuration, add
+`inputs.ndots.url = "github:semi710/ndots";` to your flake. Bind `ndots` in
+the `outputs` argument and add this inline module to your `nixosSystem` module list:
+
+```nix
+({ pkgs, ... }: {
+  environment.systemPackages = [
+    ndots.packages.${pkgs.stdenv.hostPlatform.system}.copy
+  ];
+})
+```
+
+For `pkgs.copy` across modules, follow the [overlay example](../architecture.md#overlays).
+For a new development environment, choose a [project template](../templates.md).
 
 ---
 
@@ -187,7 +190,7 @@ Used by the [hyprlock](../modules/home.md#hyprlocknix) screen lock for the large
 
 [dragterm](https://github.com/semi710/dragterm), drag-and-drop from the command line. Run `drag <files>` and a file icon follows your cursor; click-hold to drop. Hold **Shift** to fade the icon and let clicks pass through to apps behind it. Darwin only. Fork of [Wevah/dragterm](https://github.com/Wevah/dragterm).
 
-Unlike the `packages/*.nix` packages above, this comes from an external flake input, re-exposed into `pkgs` via the [overlay](../../overlays/packages.nix) (`drag = inputs.dragterm.packages.${system}.drag`). Added to the darwin home package list in [modules/home/packages.nix](../modules/home.md#packagesnix).
+Unlike the local packages above, `drag` comes from an external flake input. The [package overlay](https://github.com/semi710/ndots/blob/HEAD/overlays/packages.nix) exposes it as `pkgs.drag` for the [Darwin home package list](../modules/home.md#packagesnix).
 
 ```nix
 { pkgs, ... }: {

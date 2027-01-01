@@ -45,6 +45,10 @@ Modularized via **[Flake-Parts](https://flake.parts)** and auto-wired with **[ni
 
 ---
 
+## Reuse ndots
+
+Start a project from a [template](docs/templates.md), run a [custom package](docs/packages/index.md#using-packages) on demand, or add the [overlay](docs/architecture.md#overlays) to an existing Nix configuration. None of these requires deploying an ndots host.
+
 ## Hosts
 
 | Host | Platform | Arch | CPU | RAM | Role |

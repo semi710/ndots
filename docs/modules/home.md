@@ -687,7 +687,7 @@ GUI packages + nixcord. **Not meant for external use** - contains personal app p
 
 ## syncthing.nix
 
-Peer-to-peer file sync. Devices: mach, dsd, semi, jp-mbp. Folders: `~/.notes`, `~/.dump`.
+Peer-to-peer file sync across mach, dsd, semi, jp-mbp and obox. The shared module configures `~/.notes`, `~/.dump` and `~/.hermes-sync`. See [Notes across machines](../services/syncthing.md#notes-across-machines) for the vault exclusions and version history.
 
 !!! warning "Use absolute paths"
     Syncthing doesn't expand `~`. Paths use `config.home.homeDirectory`.
@@ -695,7 +695,8 @@ Peer-to-peer file sync. Devices: mach, dsd, semi, jp-mbp. Folders: `~/.notes`, `
 ```nix
 folders."${config.home.homeDirectory}/.notes" = {
   id = "notes";
-  devices = [ "mach" "dsd" "semi" "jp-mbp" ];
+  label = ".notes";
+  devices = [ "mach" "dsd" "semi" "jp-mbp" "obox" ];
 };
 ```
 

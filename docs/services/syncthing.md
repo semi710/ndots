@@ -9,6 +9,29 @@
 - Devices: semi, mach, jp-mbp, dsd, obox
 - Synced folders are defined per-user in the shared module
 
+## Notes across machines
+
+The `notes` folder holds an Obsidian vault. Its Markdown files include tasks,
+project journals and engineering decisions. Syncthing shares the files, so a
+note written in Obsidian on macOS can also be edited in Neovim on Linux.
+
+The [Home Manager module](https://github.com/semi710/ndots/blob/HEAD/modules/home/syncthing.nix)
+keeps the folder ID (`notes`) and label (`.notes`) consistent across peers.
+Each machine resolves the path from its own home directory.
+
+| Content | Syncthing behavior | Reason |
+| --- | --- | --- |
+| Markdown and attachments | Sync between peers | Keep the source material portable. |
+| `/.obsidian` | Ignore | Allow different settings and workspace layouts on each device. |
+| `/.natalie` | Ignore | Each machine builds its own SQLite index from the notes. |
+
+Home Manager writes the [ignore rules](#stignore) after the Mac's notes link
+is in place. The exclusions apply to Syncthing, not to other sync services.
+
+Staggered versioning retains selected previous versions for up to 30 days
+when a change or deletion arrives from another device. To recover a local
+edit, check the receiving peer. This is not a substitute for a separate backup.
+
 ## Path Handling
 
 Syncthing doesn't expand `~`. Folder paths must use absolute paths:

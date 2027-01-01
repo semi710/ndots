@@ -6,6 +6,14 @@ Utilities and scripts from [utils](https://utils.semi.sh) <a href="https://githu
 
 Fully CLI-based - all hosts are managed via SSH + Tailscale. No GUI required for administration.
 
+## Reuse part of ndots
+
+You do not need to install a host configuration to use these resources.
+
+- **Start a project:** [Choose a template](templates.md) for Go, Python, Node.js, documentation, iOS or workmux.
+- **Run one tool:** [Use a custom package](packages/index.md#using-packages) directly from the flake.
+- **Extend your package set:** [Apply an overlay](architecture.md#overlays) to make tools available through `pkgs`.
+
 ## At a Glance
 
 | | |
@@ -108,5 +116,5 @@ See [Deployment](guides/deployment.md) for full details.
       --impure
 
     # Run a custom package
-    nix run github:semi710/ndots#copy -- "hello"
+    printf '%s' 'hello' | nix run github:semi710/ndots#copy
     ```
