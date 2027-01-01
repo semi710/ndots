@@ -22,7 +22,10 @@ Register-ScheduledTask -TaskName "WSL Ubuntu autostart" -Action (New-ScheduledTa
 
 ## Windows: Tailscale + SSH port forward
 
-Fleet convention (matches ballu/dell): **Windows' own sshd keeps port 22, WSL rides 2222.** WSL2 sits behind a NAT'd virtual switch whose IP changes on every boot, so a `portproxy` forwards 2222 into the distro's sshd, and a scheduled task re-points it at the current WSL IP at every logon.
+This example keeps Windows SSH on port 22 and forwards port 2222 to SSH inside WSL. In NAT mode, the WSL address can change after a restart. A scheduled task refreshes the forwarding rule at logon.
+
+!!! warning "Network access"
+    The example listens on all Windows interfaces. Restrict the inbound firewall rule to the Tailscale adapter if only tailnet devices should connect.
 
 Install Tailscale on Windows ([download](https://tailscale.com/download) or `winget install Tailscale.Tailscale`) and sign in to the tailnet. Then, once, from an **admin** PowerShell:
 
@@ -59,11 +62,11 @@ netsh interface portproxy show all
 Re-running step 3 fails with "file already exists" - `Unregister-ScheduledTask -TaskName "WSL SSH forward" -Confirm:$false` first. After this, from any tailnet machine:
 
 ```bash
-ssh -p 2222 zen@<windows-hostname>.persian-vega.ts.net   # WSL
-ssh nitin@<windows-hostname>.persian-vega.ts.net          # Windows (sshd on default 22)
+ssh -p 2222 linux-user@windows-host   # WSL
+ssh windows-user@windows-host         # Windows
 ```
 
-The tailnet name is the Windows node's hostname (rename it in the Tailscale admin console if you want something nicer than the OEM name).
+Replace the usernames with the respective local accounts and `windows-host` with the Windows device's [MagicDNS name](../services/tailscale.md#tailnet).
 
 !!! note "Alternative: Tailscale inside WSL"
     Running tailscaled inside the distro instead (`curl -fsSL https://tailscale.com/install.sh | sh && sudo tailscale up --hostname=zen`) makes it its own tailnet node - no portproxy, no refresh task, no firewall rule, and it works regardless of WSL IP changes. The Windows-side forward above was chosen to keep one node per physical machine; flip to this if the portproxy ever becomes annoying.
@@ -115,7 +118,7 @@ just deploy zen@zen master      # a specific commit/branch/tag instead
 just deploy dell@ballu          # WSL on dell (jumps via obox per the matchBlock)
 ```
 
-The first deploy asks for the distro password (ssh ControlMaster caches it for the session); the activation writes nikhil's public key from `config.nix` into `~/.ssh/authorized_keys`, so every deploy after that is passwordless.
+Before deploying, check `users.me.sshPublicKeys` in `config.nix`. Activation writes those keys to `~/.ssh/authorized_keys`. The first connection may require the Linux account password. Later connections can use the matching private key.
 
 ## Why the distro stays up
 

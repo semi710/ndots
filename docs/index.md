@@ -13,6 +13,7 @@ You do not need to install a host configuration to use these resources.
 - **Start a project:** [Choose a template](templates.md) for Go, Python, Node.js, documentation, iOS or workmux.
 - **Run one tool:** [Use a custom package](packages/index.md#using-packages) directly from the flake.
 - **Extend your package set:** [Apply an overlay](architecture.md#overlays) to make tools available through `pkgs`.
+- **Update a Corne keyboard:** [Build or download ZMK firmware and flash both halves](guides/zmk.md).
 
 ## At a Glance
 
@@ -31,10 +32,11 @@ You do not need to install a host configuration to use these resources.
 
 | Host | CPU | RAM | Role |
 |------|-----|-----|------|
-| **mach** | Intel i7-10510U (4c/8t) | 24 GB | Personal laptop |
-| **dsd** | Intel i9-12900KS (16c/24t) | 64 GB | Work desktop |
-| **semi** | Intel i9-14900K (24c/32t) | 128 GB | Semi-personal |
+| **mach** | Intel i7-10510U (4c/8t) | 24 GB | Laptop |
+| **dsd** | Intel i9-12900KS (16c/24t) | 64 GB | Desktop and remote builder |
+| **semi** | Intel i9-14900K (24c/32t) | 128 GB | Workstation and remote builder |
 | **obox** | Ampere Neoverse-N1 (4c/4t) | 24 GB | Oracle Cloud VPS |
+| **bbox** | Ampere Neoverse-N1 (4c/4t) | 24 GB | Oracle Cloud VPS |
 | **jp-mbp** | Apple M4 | - | MacBook Pro |
 
 See [Hosts](hosts/index.md) for per-host details.

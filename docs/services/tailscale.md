@@ -21,20 +21,22 @@ services.tailscale.authKeyFile = config.sops.secrets."tailscale_auth_key".path;
 
 ## Tailnet
 
-All hosts are on the `persian-vega.ts.net` tailnet. Hosts are reachable via:
+With MagicDNS enabled, use either name from another device on your tailnet:
 
 - `<hostname>` (MagicDNS)
-- `<hostname>.persian-vega.ts.net` (FQDN)
+- `<hostname>.<tailnet>.ts.net` (fully qualified name using your tailnet's DNS suffix)
 
 ## Firewall
 
-Tailscale sets `checkReversePath = "loose"` automatically. Services that should be Tailscale-only trust the `tailscale0` interface:
+The following NixOS setting trusts all traffic arriving on `tailscale0`:
 
 ```nix
 networking.firewall.trustedInterfaces = [ "tailscale0" ];
 ```
 
-This opens the port on Tailscale but not on the public interface.
+This applies to every port. To expose only specific TCP ports, use
+`networking.firewall.interfaces.tailscale0.allowedTCPPorts` instead. Check
+public firewall rules separately.
 
 ## Auth Keys
 

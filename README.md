@@ -14,7 +14,7 @@
 <td align="center">
 <img width="2000" height="0"><br>
 
-My **[NixOS](https://nixos.org) + [nix-darwin](https://github.com/nix-darwin/nix-darwin)** configuration built with flakes.<br>
+**[NixOS](https://nixos.org) + [nix-darwin](https://github.com/nix-darwin/nix-darwin)** configurations built with flakes.<br>
 Modularized via **[Flake-Parts](https://flake.parts)** and auto-wired with **[nix-wire](https://github.com/semi710/nix-wire)**.<br>
 <small>**Fully CLI-based** - accessed via SSH + Tailscale</small>
 
@@ -49,13 +49,15 @@ Modularized via **[Flake-Parts](https://flake.parts)** and auto-wired with **[ni
 
 Start a project from a [template](docs/templates.md), run a [custom package](docs/packages/index.md#using-packages) on demand, or add the [overlay](docs/architecture.md#overlays) to an existing Nix configuration. None of these requires deploying an ndots host.
 
+For a 42-key Corne, [build or download ZMK firmware and flash both halves](docs/guides/zmk.md).
+
 ## Hosts
 
 | Host | Platform | Arch | CPU | RAM | Role |
 |------|----------|------|-----|-----|------|
-| **mach** | NixOS | x86_64 | Intel i7-10510U (4c/8t) | 24 GB | Personal laptop |
-| **dsd** | NixOS | x86_64 | Intel i9-12900KS (16c/24t) | 64 GB | Work desktop |
-| **semi** | NixOS | x86_64 | Intel i9-14900K (24c/32t) | 128 GB | Semi-personal |
+| **mach** | NixOS | x86_64 | Intel i7-10510U (4c/8t) | 24 GB | Laptop |
+| **dsd** | NixOS | x86_64 | Intel i9-12900KS (16c/24t) | 64 GB | Desktop and remote builder |
+| **semi** | NixOS | x86_64 | Intel i9-14900K (24c/32t) | 128 GB | Workstation and remote builder |
 | **obox** | NixOS | aarch64 | Ampere Neoverse-N1 (4c/4t) | 24 GB | Oracle Cloud VPS |
 | **bbox** | NixOS | aarch64 | Ampere Neoverse-N1 (4c/4t) | 24 GB | Oracle Cloud VPS |
 | **jp-mbp** | Darwin | aarch64 | Apple M4 | - | MacBook Pro |
@@ -63,6 +65,10 @@ Start a project from a [template](docs/templates.md), run a [custom package](doc
 ---
 
 ## Quick Start
+
+Start with the [installation guide](docs/guides/installation.md). Adapt the host configuration, users and keys to your system. Replace placeholders before running commands.
+
+**Both installation methods can erase the target disk.** Back up your data and verify the device path before continuing.
 
 ```bash
 # Install (from ISO or minimal ISO)

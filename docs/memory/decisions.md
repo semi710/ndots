@@ -36,7 +36,7 @@ Record of architectural decisions and their rationale. Update when making new de
 
 **Decision:** Two sops files - `office.yaml` (semi, dsd) and `server.yaml` (obox, mach). Both encrypted with the office age key.
 
-**Why:** Different trust boundaries. Office machines share Juspay work context. Servers share infrastructure creds. Using the same key for both simplifies key management while keeping the secret sets separate.
+**Why:** Separate files organize workstation and server settings. A shared recipient can decrypt both files, so this arrangement does not isolate access.
 
 ## Stirling PDF: no env-based admin
 

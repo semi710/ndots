@@ -32,7 +32,7 @@ inspect what will be copied before you start.
 | [go](https://github.com/semi710/ndots/tree/HEAD/templates/go) | Go starter with formatting, linting and debugging tools | `nix develop -c just run` |
 | [python](https://github.com/semi710/ndots/tree/HEAD/templates/python) | Python, uv, BasedPyright and a sample script | `nix develop -c just run` |
 | [node](https://github.com/semi710/ndots/tree/HEAD/templates/node) | Node.js and a Vite starter site | `nix develop -c vite` |
-| [docs](https://github.com/semi710/ndots/tree/HEAD/templates/docs) | MkDocs Material site with a Nix app | `nix run .#docs -- -m mkdocs serve` |
+| [docs](https://github.com/semi710/ndots/tree/HEAD/templates/docs) | MkDocs Material site using [docs-theme](https://github.com/semi710/docs-theme) | `just doc` |
 | [ios](https://github.com/semi710/ndots/tree/HEAD/templates/ios) | SwiftUI project with XcodeGen and SwiftFormat | Follow the included README. Building requires macOS and Xcode. |
 | [workmux](https://github.com/semi710/ndots/tree/HEAD/templates/workmux) | A `.workmux.yaml` for worktrees and tmux sessions | Review the pane commands before use. This template has no development shell. |
 

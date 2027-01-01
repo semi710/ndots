@@ -12,7 +12,6 @@
 ```nix
 imports = [
   flake.darwinModules.default    # base: settings, brew, stylix, sharedModules
-  flake.darwinModules.yabai      # window manager + skhd
   flake.inputs.sops-nix.darwinModules.sops
 ];
 ```
@@ -21,11 +20,9 @@ The [darwin default](../modules/darwin.md#basenix-defaultnix) module wires: [nix
 
 ## Window Management
 
-Two tiling window managers are available:
-
-- **[Yabai](../modules/darwin.md#yabai)** + skhd-zig (active) - BSP layout, scripting additions, hyper key bindings
-- **[AeroSpace](../modules/home.md#darwin)** (home-manager) - alternative tiling WM with cmd-alt bindings (capslock mapped to cmd-alt via Karabiner)
-- **[Janky Borders](../modules/home.md#darwin)** - window focus borders
+This host imports KiwiDesk through Home Manager for window tiling,
+shortcuts and focus borders. The [Yabai module](../modules/darwin.md#yabai)
+is an alternative, not a prerequisite. Avoid enabling both managers at once.
 
 ## Input
 
@@ -82,13 +79,8 @@ Home level uses `secrets/keys.yaml` (personal age key):
 - `ssh/private`, `ssh/office`
 - `syncthing/jp-mbp/{password,cert,key}`
 
-Home level also pulls from `secrets/office.yaml`:
-
-- `private-keys/jp-key` (Juspay API key)
-
-And from `secrets/server.yaml`:
-
-- `naste/user`, `naste/pass`
+Home Manager also configures credentials for the model provider and private
+pastes. Supply your own secrets or disable the integrations you do not use.
 
 ## Files
 

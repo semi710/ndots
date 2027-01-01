@@ -27,13 +27,8 @@ services.naste-server = {
 };
 ```
 
-Secrets in `secrets/server.yaml`:
-
-```yaml
-naste:
-    user: admin
-    pass: your-secret-password
-```
+Use SOPS to create the `naste/user` and `naste/pass` entries in
+`secrets/server.yaml`. Never commit plaintext credentials.
 
 The naste module includes its own package via `withPackages` wrapper, so no overlay is needed.
 
@@ -44,17 +39,18 @@ The CLI client is enabled in `modules/home/naste.nix` (imported by the shared ho
 ```nix
 programs.naste-client = {
   enable = true;
-  endpoint = "https://paste.semi.sh";
+  endpoint = "https://paste.example.org";
 };
 ```
 
-All home-manager users get the `naste` CLI with the endpoint pre-configured. No private credentials here.
+Replace the example URL with your own server before uploading files.
+The shared module sets the endpoint without distributing private credentials.
 
 ## Private Credentials
 
 Hosts with sops add private credentials in their user config:
 
-### mach, jp-mbp (standalone sops)
+### Home Manager with sops-nix
 
 ```nix
 sops.secrets."naste/user" = { sopsFile = "${flake}/secrets/server.yaml"; };
@@ -65,7 +61,7 @@ programs.naste-client.private = {
 };
 ```
 
-### semi, dsd (shared via workstation.nix)
+### Shared workstation module in ndots
 
 ```nix
 hm.sops.secrets."naste/user".sopsFile = "${flake}/secrets/server.yaml";
@@ -103,6 +99,4 @@ naste get -p hello      # private (uses creds or prompts)
 
 - `hosts/nixos/obox/services/naste.nix` - server config + sops secrets
 - `modules/home/naste.nix` - CLI client (endpoint only, shared by all hosts)
-- `hosts/nixos/common/workstation.nix` - private creds for semi + dsd
-- `hosts/nixos/mach/users/niksingh710.nix` - private creds for mach
-- `hosts/darwin/jp-mbp/users/nikhil.singh.nix` - private creds for jp-mbp
+- `hosts/nixos/common/workstation.nix` - shared client configuration for workstations

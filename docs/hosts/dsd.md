@@ -1,4 +1,4 @@
-# dsd - Work Desktop
+# dsd - Desktop
 
 | | |
 |---|---|
@@ -6,7 +6,7 @@
 | **CPU** | Intel i9-12900KS (16c/24t) |
 | **RAM** | 64 GB |
 | **User** | nikhil.singh |
-| **Role** | Juspay work desktop (also a nix remote builder) |
+| **Role** | Desktop and remote Nix builder |
 
 ## Services
 
@@ -14,13 +14,12 @@
 - **Beszel agent** - system + rootless Docker
 - **Tailscale** - mesh VPN
 - **Docker** - system + rootless
-- **Minecraft** - Paper server with plugins (via [nix-minecraft](../modules/nixos.md#minecraft))
 
 ## Modules Imported
 
 ```nix
 imports = [
-  ../common/workstation.nix        # shared Juspay workstation config
+  ../common/workstation.nix
   ./disk.nix
   ./hardware.nix
   ./extra-users.nix
@@ -53,7 +52,7 @@ dsd acts as a remote build host for semi (and vice versa). Builder config is in 
 ```nix
 builders.dsd = {
   hostName = "dsd";
-  hostNames = [ "dsd" "dsd.persian-vega.ts.net" ];
+  hostNames = [ "dsd" "dsd.<tailnet>.ts.net" ];
   hostPublicKey = "ssh-ed25519 AAAA...";
 };
 ```
@@ -65,4 +64,4 @@ Known hosts are wired via `programs.ssh.knownHosts` in `workstation.nix`.
 - `hosts/nixos/dsd/default.nix` - main config
 - `hosts/nixos/dsd/disk.nix` - disko partitioning
 - `hosts/nixos/dsd/hardware.nix` - auto-generated
-- `hosts/nixos/dsd/extra-users.nix` - additional Juspay users
+- `hosts/nixos/dsd/extra-users.nix` - additional workstation accounts

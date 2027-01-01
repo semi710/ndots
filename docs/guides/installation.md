@@ -1,6 +1,9 @@
 # Installation
 
-Two methods: ISO (physical access) or nixos-anywhere (remote, SSH only). Both work for any host.
+For NixOS, use an ISO with physical access or nixos-anywhere over SSH.
+
+!!! warning "Disk erasure"
+    Both methods can erase the target disk. Back up your data and verify the target host and disk device before installing.
 
 ## Method 1: nixos-anywhere (recommended)
 

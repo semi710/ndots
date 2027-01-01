@@ -4,29 +4,28 @@ How users are defined, where their config lives, and how to add a new one.
 
 ## Where user identity lives
 
-All user identities are defined in [`config.nix`](https://github.com/semi710/ndots/blob/master/config.nix) at the repo root:
+Define identities in [`config.nix`](https://github.com/semi710/ndots/blob/master/config.nix) at the repository root. Replace these example values with your account details and public keys:
 
 ```nix
 {
   users = {
     me = {
-      username = "niksingh710";
-      fullname = "Nikhil Singh";
-      email = "nikhil@semi.sh";
-      sshPublicKeys = [ "ssh-ed25519 AAAA... nikhil@semi.sh" ];
+      username = "alex";
+      fullname = "Alex Example";
+      email = "alex@example.org";
+      sshPublicKeys = [ "ssh-ed25519 AAAA... alex@example.org" ];
     };
     jp = {
-      username = "nikhil.singh";
-      fullname = "Nikhil Singh";
-      email = "nikhil.singh@juspay.in";
-      sshPublicKeys = [ "ssh-ed25519 AAAA... nikhil.singh@juspay.in" ];
+      username = "alex.example";
+      fullname = "Alex Example";
+      email = "alex.example@example.com";
+      sshPublicKeys = [ "ssh-ed25519 AAAA... alex.example@example.com" ];
     };
-    # per-host overrides (obox, bbox use "nikhil" as username)
   };
 }
 ```
 
-This is the single source of truth for usernames, full names, emails, and SSH keys. Host configs import it as `cfg = import (flake + "/config.nix")`.
+Host configurations import these defaults with `cfg = import (flake + "/config.nix")`. Check for username overrides in the host and shared modules before deploying.
 
 ## Where user system config lives
 
@@ -34,7 +33,7 @@ This is the single source of truth for usernames, full names, emails, and SSH ke
 
 | Host type | Where the user is created | File |
 |---|---|---|
-| Workstation (dsd, semi) | `common/workstation.nix` | `users.users.nikhil.singh = { isNormalUser = true; ... }` |
+| Workstation (dsd, semi) | `common/workstation.nix` | `users.users.${me.username} = { isNormalUser = true; ... }` |
 | Cloud server (obox, bbox) | `common/cloud.nix` | `users.users.${username} = { isNormalUser = true; ... }` |
 | Standalone (mach) | Host `default.nix` directly | User created inline |
 
@@ -116,8 +115,8 @@ For machines not managed by this flake's NixOS configs:
 ```
 hosts/home/nikhil.nix    # standalone home-manager for nikhil
 hosts/home/admin.nix     # standalone home-manager for admin
-hosts/home/dell.nix      # uncle's machine: WSL on Windows (wsl base)
-hosts/home/zen.nix       # brother's laptop: WSL on Windows (wsl base)
+hosts/home/dell.nix      # WSL on Windows
+hosts/home/zen.nix       # WSL on Windows
 ```
 
 These compose `homeModules.default` + `homeModules.home-only`; the WSL ones import `homeModules.wsl` instead (see [home modules](../modules/home.md#wslnix) and the [WSL guide](wsl.md)).

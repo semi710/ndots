@@ -1,62 +1,43 @@
 # ZMK Firmware
 
-Corne (42-key split) keyboard firmware. The configs, keymap, OLED patches,
-layouts and build logic live in [semi710/zmk-config](https://github.com/semi710/zmk-config),
-documented at [zmk.semi.sh](https://zmk.semi.sh) - ndots consumes it as a
-flake input and gets the packages for free:
+This guide covers the 42-key split Corne with nice!nano v2 controllers.
+Explore the [Base, Lower and Raise layers](https://zmk.semi.sh/keyboards/corne/#layout)
+before flashing. To install without ndots or Nix, download both `.uf2` files
+from the [same release](https://github.com/semi710/zmk-config/releases)
+and skip to [Flash](#flash-nicenano-v2).
 
-```nix
-# flake.nix
-inputs.zmk-config.url = "github:semi710/zmk-config";
-
-outputs = inputs:
-  inputs.nix-wire.mkFlake { inherit inputs; } {
-    imports = [ inputs.zmk-config.flakeModules.default ];
-  };
-```
-
-The flake module adds `packages.zmk` / `packages.zmk-flash` (default keyboard)
-and `packages.zmk-<name>` for every keyboard the repo carries. Layouts,
-layers and the OLED setup are all on [zmk.semi.sh](https://zmk.semi.sh) -
-this page only covers the ndots build/flash angle.
+ndots imports the [zmk-config flake module](https://zmk.semi.sh/module/).
+It exposes `packages.zmk` and `packages.zmk-flash` for the default keyboard.
 
 ## Build
 
-```bash
-just zmk-build    # nix build .#zmk -> result/zmk_{left,right}.uf2
-nix run .#zmk-flash    # interactive flash on a Linux host
-```
+From the ndots checkout, choose one source for **both halves**:
 
-CI in zmk-config builds every keyboard on push and uploads the firmware
-artifacts; ndots only consumes that (`just zmk` downloads from its CI),
-no redundant build here.
+| Command | Firmware source | Output |
+|---|---|---|
+| `just zmk-build` | Local build (`nix build .#zmk`) using the revision in `flake.lock` | `result/` |
+| `just zmk` | Latest `zmk-config` CI run. The GitHub CLI (`gh`) waits for the run and downloads its artifact. | `zmk/out/` |
 
-```bash
-just zmk    # waits for the latest zmk-config CI run, downloads firmware to zmk/out/
-```
+The latest CI run can differ from the pinned revision. Keep `zmk_left.uf2`
+and `zmk_right.uf2` from the same build together.
 
 ## Flash (nice!nano v2)
 
-1. Double-tap the reset button - the half mounts as a USB drive (`NICENANO`)
-2. Copy the matching `.uf2` from `result/` (local build) or `zmk/out/` (CI):
-    - left half -> `zmk_left.uf2`
-    - right half -> `zmk_right.uf2`
-3. The half reboots automatically once the file is copied
+You can copy the files manually on **macOS, Windows or Linux**. Only the
+optional `nix run .#zmk-flash` helper requires Linux.
 
-!!! warning "jp-mbp cannot flash"
-    The work MDM on jp-mbp blocks mounting the bootloader volume (Disk
-    Arbitration veto), and even raw `mount_msdos` fails - the FAT kext is
-    rejected at signature check. Flash from a Linux host instead:
+1. Connect the left half with a USB data cable.
+2. Double-tap reset. Open the `NICENANO` USB drive in Finder, File Explorer or your Linux file manager.
+3. Copy only `zmk_left.uf2` to the drive. Wait for the drive to disappear as the controller reboots.
+4. Connect the right half, double-tap reset and copy `zmk_right.uf2` to `NICENANO`. Wait for the reboot.
 
-    ```bash
-    ssh niksingh710@mach 'rm -f ~/zmk_*.uf2'  # old copies are read-only (nix store perms carried by scp)
-    scp result/zmk_*.uf2 niksingh710@mach:~
-    # plug the half into mach, double-tap reset, then on mach:
-    cp ~/zmk_left.uf2 /run/media/$USER/NICENANO/    # copy = flash
-    ```
+The halves may not communicate until both updates finish.
 
-    The halves must run matching firmware versions to talk to each other -
-    flash both back-to-back and expect the keyboard dead in between.
+!!! tip "If NICENANO does not appear"
+    Check the USB cable and retry the reset. If the computer cannot mount
+    removable storage, transfer both files to a computer that allows USB
+    storage. Connect each half to that computer and follow the manual steps.
+    You do not need to rebuild the firmware.
 
 ## ZMK Studio
 
@@ -65,5 +46,5 @@ over USB with [ZMK Studio](https://zmk.dev/studio) without reflashing. The
 unlock combo is pressing `TAB` + `Q` together.
 
 !!! note
-    Studio edits are runtime-only. Lasting changes go in
-    `keyboards/corne/corne.keymap` in zmk-config.
+    Studio edits do not update the source keymap. To include changes in
+    future builds, edit `keyboards/corne/corne.keymap` in zmk-config.

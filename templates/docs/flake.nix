@@ -22,14 +22,14 @@
         {
           docs = {
             type = "app";
-            program = pkgs.lib.getExe (
+            program = "${
               pkgs.python3.withPackages (
                 ps: with ps; [
                   mkdocs
                   mkdocs-material
                 ]
               )
-            );
+            }/bin/mkdocs";
           };
         }
       );

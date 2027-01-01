@@ -64,7 +64,7 @@ modules/
     hardware/            # audio (pipewire), bluetooth, touchpad
     hyprland/            # Hyprland WM + home imports + rofi overlays
     noctalia/            # Umbriel + Noctalia shell desktop, keyd, greeter, Luciole, caches
-    juspay/              # Juspay workspace: shared-config, workspace (postgres+redis)
+    juspay/              # Workstation services (PostgreSQL and Redis)
     minecraft/           # Minecraft server: paper, plugins, users
   home/
     default.nix          # base home: shell, editor, ssh, nix-index, aria2, fonts
@@ -95,7 +95,7 @@ Each host `default.nix` imports the modules it needs. There is **no forced inher
 
 ### Workstation pattern (semi, dsd)
 
-`hosts/nixos/common/workstation.nix` is the shared base for Juspay work machines. It imports:
+`hosts/nixos/common/workstation.nix` is the shared base for development workstations. It imports:
 
 ```nix
 imports = [
@@ -201,7 +201,7 @@ The [`justfile`](https://github.com/casey/just) provides deployment and maintena
 | `just home [user]` | Home-manager only switch (run on target machine) |
 | `just build <host>` | Dry build (eval only, no compilation) |
 | `just iso` | Build installer ISO (`nix build .#iso`) |
-| `just doc` | Serve docs locally on a random port |
+| `just doc` | Preview the shared documentation theme at `http://127.0.0.1:8000` |
 | `just fmt` | Format nix files with treefmt |
 | `just update [input]` | Update flake lock (all inputs, or one) |
 | `just check` | Eval every deploy target (home, nixos, darwin configs) - `nix flake check` does not cover these |
@@ -235,7 +235,7 @@ creation_rules:
 | `secrets/keys.yaml` | personal | - | User password, tokens (github, cachix, nix-access, ai/*), SSH keys, syncthing certs, rclone config |
 
 !!! note "Same key, separate files"
-    Both `office.yaml` and `server.yaml` use the office age key. The split is about **trust boundaries** (work context vs infrastructure), not key separation.
+    Both files use the same age key. Separate files organize settings but do not isolate access. Use different recipients if the machines need different levels of access.
 
 ## config.nix
 
@@ -244,7 +244,7 @@ The root `config.nix` holds shared user and builder data (not a NixOS module - i
 ```nix
 {
   users.me   = { username, fullname, email, sshPublicKeys };
-  users.jp   = { username, fullname, email, sshPublicKeys };  # Juspay identity
+  users.jp   = { username, fullname, email, sshPublicKeys };  # Workstation identity
   users.virt = { username, fullname, email, sshPublicKeys, hashedPassword };  # VM/template
   builders.key  = { publicKey };  # shared SSH builder key
   builders.linux = { system, maxJobs, speedFactor, supportedFeatures, sshUser };  # defaults
@@ -253,7 +253,7 @@ The root `config.nix` holds shared user and builder data (not a NixOS module - i
 }
 ```
 
-Hosts compose their user from this. Workstations override `username` to `nikhil.singh` (the Juspay identity).
+Hosts select a user profile from this file. Replace the example identities, SSH keys and builder addresses before deploying your own hosts.
 
 ## Deployment Flow
 

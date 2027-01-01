@@ -1,4 +1,4 @@
-# mach - Personal Laptop
+# mach - Laptop
 
 | | |
 |---|---|
@@ -98,13 +98,8 @@ Home level uses `secrets/keys.yaml` (personal age key):
 - `rclone/conf`, `rclone/locked-conf`
 - `syncthing/mach/{password,cert,key}`
 
-Home level also pulls from `secrets/office.yaml`:
-
-- `private-keys/jp-key` (Juspay API key)
-
-And from `secrets/server.yaml`:
-
-- `naste/user`, `naste/pass`
+Home Manager also configures credentials for the model provider and private
+pastes. Supply your own secrets or disable the integrations you do not use.
 
 ## Files
 

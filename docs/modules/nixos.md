@@ -17,7 +17,7 @@ NixOS system modules live in `modules/nixos/`. Each is exposed as `flake.nixosMo
 | [hardware](#hardware) | `nixosModules.hardware` | Audio (pipewire), bluetooth, touchpad |
 | [hyprland](#hyprland) | `nixosModules.hyprland` | Hyprland window manager + home imports |
 | [noctalia](#noctalia) | `nixosModules.noctalia` | Umbriel + Noctalia shell desktop, greeter, Luciole, keyd |
-| [juspay](#juspay) | `nixosModules.juspay` | Juspay workspace config (openssh, docker, postgres) |
+| [juspay](#juspay) | `nixosModules.juspay` | Development workstation (OpenSSH, Docker, PostgreSQL) |
 | [minecraft](#minecraft) | `nixosModules.minecraft` | Minecraft Paper server + plugins |
 
 ## Importing
@@ -393,11 +393,16 @@ keybinds mirroring the darwin KiwiDesk keymap.
 
 ## juspay
 
-Auto-imported directory for Juspay workspace machines. Import via `flake.nixosModules.juspay`.
+This workstation profile combines development tools and local databases.
+
+!!! warning "Review access before reuse"
+    This profile enables passwordless sudo and PostgreSQL trust authentication.
+    Do not expose the database to untrusted networks. Restrict listening
+    addresses, require authentication and review firewall rules before deployment.
 
 ### shared-config.nix
 
-Shared Juspay environment:
+Shared workstation settings:
 
 - zsh as default shell, `TERM=xterm-256color`
 - OpenSSH with `AcceptEnv` for `JUSPAY_API_KEY`, `ANTHROPIC_*`, `GITHUB_*`, `CLAUDE_*`

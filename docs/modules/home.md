@@ -9,7 +9,7 @@ Home-manager modules live in `modules/home/`. Each is exposed as `flake.homeModu
 | [base](#basenix-defaultnix) | `homeModules.default` | Base home: shell, editor, ssh, fonts, nix-index |
 | [shell](#shell) | `homeModules.shell` | zsh, tmux, fzf, starship, git, bat, btop, direnv, eza, zoxide, jq, sesh, aliases, android |
 | [editor](#editor) | `homeModules.editor` | Helix, nvix (Neovim) |
-| [ai](#ai) | `homeModules.ai` | s-ai agents (opencode, omp, pi) + juspay provider |
+| [ai](#ai) | `homeModules.ai` | Four coding agents with shared prompts, tools and provider settings |
 | [browser](#browser) | `homeModules.browser` | Zen browser (base, extensions, keymaps, search) |
 | [terminal](#terminal) | `homeModules.terminal` | kitty terminal |
 | [hyprland](#hyprland) | `homeModules.hyprland` | Hyprland home config, rofi, hypridle, hyprlock, keymaps |
@@ -275,31 +275,43 @@ A second editor alongside nvix. Relative line numbers so `5j`/`3k` motions stay 
 
 ## ai
 
-One file (`modules/home/ai/default.nix`): consumes the [s-ai](https://github.com/semi710/s-ai) flake module (local `~/work/s-ai` checkout while iterating, flip to the GitHub URL once pushed), which owns the agents - opencode, oh-my-pi (omp), pi - and the shared canonical layer: skills, prompts, MCP servers, provider renders, themes. Import via `homeModules.ai`.
+`modules/home/ai/default.nix` configures OpenCode, oh-my-pi (omp), pi and
+Claude Code. For a standalone setup, start with the
+[s-ai installation guide](https://s-ai.semi.sh/guides/installation/).
+The ndots module adds settings specific to these hosts.
+
+!!! warning "Review permissions before importing"
+    ndots sets `s-ai.agents.opencode.autoApprove = [ "*" ]`. This allows
+    actions such as running shell commands and reading local files without
+    confirmation. Remove the wildcard before using the module in your own
+    environment. Review the generated permissions and filesystem access.
 
 ndots supplies only what is host-specific:
 
-- Provider: the juspay grid - baseUrl plus an env-var name; the key itself comes from sops-managed env, never the store
+- Providers: replace the default gateway, model assignments and credential variable names with your own. Supply keys at runtime.
+- Memory: `s-ai.vault.enable` adds shared Markdown notes and task queues. Configure [sync](../services/syncthing.md) separately.
 - Theme: `s-ai.theme.palette` filtered from `config.lib.stylix.colors`, so the omp theme follows kanagawa-dragon
-- Skills: `s-ai.plugins.workmux.enable = true` (worktree/tmux workflow skills); the binary comes from `packages/workmux.nix` (upstream's prebuilt release tarball, tag-locked to the `workmux` input) instead of s-ai's default flake build - nothing caches flake packages, so fresh machines compiled Rust for 10+ minutes
-- opencode permissions: `agents.opencode.autoApprove = [ "*" ]` - full allow: every action (edits, unlisted bash, `.env` reads) runs without prompting, the declarative form of the `OPENCODE_CONFIG_CONTENT` full-allow rule
+- Skills: `s-ai.plugins.workmux.enable = true` adds Git worktree and tmux workflows.
 - omp keybindings: `agents.omp.keybindings` adds ctrl+j/k/n/p picker navigation beyond s-ai's alt+j/k (plain j/k stay unbound so searchable pickers keep typing them into the filter)
 - pi: `agents.pi.clipboardCommand` - OSC 52 yank via our `copy` tool
 - opencode-only providers: anthropic (the named models), Zen gateway (`OPENCODE_API_KEY`), OpenRouter (`OPENROUTER_API_KEY`)
 - Packages: `openspec`, `nil` (nix LSP; omp auto-detects it from flake.nix root markers and wires diagnostics/imports into edits)
 
-Everything else is s-ai defaults: all three agents enabled, core/ponytail/claude-code plugins on, omp memory/advisor/prewalk on, the universal MCP set, vim-mode TUIs, keybindings, themes derived from the palette. Toggle per host with the `s-ai.*` options; anything not exposed as an option is overridable through the per-agent `extraSettings` escape hatch (deep-merged last). See the s-ai README for the full option reference.
+Claude Code is opt-in upstream. ndots enables it explicitly. See the
+[s-ai options](https://s-ai.semi.sh/options/) to select agents and plugins.
 
 ### MCP servers
 
-Rendered from s-ai's canonical set: git, fetch, sequential-thinking, everything (filesystem), playwright, deepwiki (remote), nixos, context7 (remote), grep_app (remote), codegraph. Work hosts set `s-ai.mcp.workServers = true`, which adds github and newton-hs-prod; the workstation module adds `bitbucket` at the `programs.mcp.servers` level. Every agent render (opencode MCP integration, pi's `mcp.json`, omp's `mcp.json`) reads the merged set, so host-level additions land in every agent.
+The Model Context Protocol (MCP) lets agents use tools such as Git,
+filesystem access and browser automation. `ndots.ai.mcp.workServers`
+adds servers for a specific environment. Leave it disabled unless you have
+configured those services and reviewed what each tool can access.
 
 **Usage:**
 
 ```nix
 { flake, ... }: {
   imports = [ flake.homeModules.ai ];
-  # all three agents + juspay provider + stylix theme
 }
 ```
 

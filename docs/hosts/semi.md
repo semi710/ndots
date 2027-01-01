@@ -1,4 +1,4 @@
-# semi - Semi-Personal
+# semi - Workstation
 
 | | |
 |---|---|
@@ -6,7 +6,7 @@
 | **CPU** | Intel i9-14900K (24c/32t) |
 | **RAM** | 128 GB |
 | **User** | nikhil.singh |
-| **Role** | Semi-personal workstation (also a nix remote builder) |
+| **Role** | Workstation and remote Nix builder |
 
 ## Services
 
@@ -19,7 +19,7 @@
 
 ```nix
 imports = [
-  ../common/workstation.nix        # shared Juspay workstation config
+  ../common/workstation.nix
   ./disk.nix
   ./hardware.nix
   ./extra-users.nix
@@ -35,7 +35,7 @@ semi acts as a remote build host for dsd (and vice versa). Builder config is in 
 ```nix
 builders.semi = {
   hostName = "semi";
-  hostNames = [ "semi" "semi.persian-vega.ts.net" ];
+  hostNames = [ "semi" "semi.<tailnet>.ts.net" ];
   hostPublicKey = "ssh-ed25519 AAAA...";
 };
 ```
