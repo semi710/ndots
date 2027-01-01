@@ -8,8 +8,8 @@ repo_url: https://github.com/semi710/ndots
 theme:
   name: material
   font:
-    text: Sora
-    code: JetBrains Mono
+    text: IBM Plex Mono
+    code: IBM Plex Mono
   features:
     - navigation.sections
     - navigation.expand
@@ -24,8 +24,8 @@ theme:
     - content.tabs.link
   palette:
     - scheme: slate
-      primary: deep purple
-      accent: deep orange
+      primary: "#05CE91"
+      accent: "#FF9D00"
   icon:
     repo: fontawesome/brands/github
 
@@ -54,6 +54,7 @@ nav:
       - Beszel: services/beszel.md
       - MLTB: services/mltb.md
       - Jellyfin: services/jellyfin.md
+      - Minecraft: services/minecraft.md
       - Stirling PDF: services/stirling-pdf.md
       - FileBrowser Quantum: services/filebrowser.md
       - Caddy: services/caddy.md
@@ -70,9 +71,10 @@ nav:
       - ZMK Firmware: guides/zmk.md
       - Users: guides/users.md
       - WSL Hosts: guides/wsl.md
-  - Memory:
-      - Context: memory/context.md
-      - Decisions: memory/decisions.md
+  - Design decisions: memory/decisions.md
+
+exclude_docs: |
+  memory/context.md
 
 markdown_extensions:
   - admonition
@@ -108,4 +110,4 @@ extra:
       link: https://github.com/semi710/ndots
   generator: false
 
-copyright: "Made with <span style=\"color: #ff6e40\">&hearts;</span> by Nikhil · <a href=\"https://semi.sh\">semi.sh</a>"
+copyright: "Made with <span style=\"color: #05CE91\">&hearts;</span> by Nikhil · <a href=\"https://semi.sh\">semi.sh</a>"

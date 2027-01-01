@@ -9,6 +9,12 @@
 	<key>SUSendProfileInfo</key>
 	<false/>
 	<key>beliefsLastGood</key>
-	<string>{"schema":3,"beliefs":[{"rung":"com.tinyspeck.slackmacgap|app.slack.com|role:AXTextArea","fieldModel":1,"question":"insertText","provenance":{"tag":"e3.c3","learnedAt":"2026-12-31T06:10:39Z","build":"1.1.4 (135)"},"appVersion":"4.53.304","judgedUnder":"textContent","engineVersion":"45.6.0","answer":"broken","editor":"quill"}],"overrides":{}}</string>
+	<string>{"beliefs":[{"engineVersion":"45.6.0","fieldModel":1,"rung":"com.tinyspeck.slackmacgap|app.slack.com|role:AXTextArea","provenance":{"tag":"e3.c3","build":"1.1.4 (135)","learnedAt":"2026-12-31T06:10:39Z"},"editor":"quill","question":"insertText","judgedUnder":"textContent","answer":"broken","appVersion":"4.53.304"},{"failure":"text-off","fieldModel":1,"rung":"app.zen-browser.zen-oss|github.com|role:AXTextArea","provenance":{"tag":"e14.c41","build":"1.1.6-beta.2 (165)","learnedAt":"2027-01-01T19:16:02Z"},"question":"insertText","judgedUnder":"value","answer":"broken","appVersion":"1.28b"}],"schema":3,"overrides":{}}</string>
+	<key>firstCommandDone</key>
+	<true/>
+	<key>jkEntersNormalMode</key>
+	<true/>
+	<key>normalModeKey</key>
+	<string>controlBracket</string>
 </dict>
 </plist>
