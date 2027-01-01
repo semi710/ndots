@@ -313,17 +313,10 @@ in
   # iCloud-connected Mac running natalie - Apple devices are read-only
   ndots.ai.mcp.natalie = true;
 
-  # role routing: heavy models plan/review, cheap ones explore, sonnet
-  # executes against the spec (small-model edits only pay off with a
-  # precise plan plus a different-family reviewer - see the role table
-  # in s-ai's opencode module)
-  s-ai.agents.opencode.models = {
-    main = "juspay/glm-latest";
-    planner = "juspay/claude-opus-4-6";
-    reviewer = "juspay/gemini-3.1-pro";
-    executor = "juspay/claude-sonnet-4-6";
-    explorer = "juspay/glm-flash-experimental";
-  };
+  # OmO Native runs standalone (packaged by s-ai as packages.omo, config
+  # self-managed in ~/.omo). The opencode plugin integration is inert on
+  # OpenCode 2 - s-ai dropped it 2027-01-01; omo setup --yes imported
+  # providers, MCP servers and skills from opencode config.
 
   # Color override for tmux plugin
   programs.tmux.plugins = [
