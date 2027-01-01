@@ -480,10 +480,6 @@ in
         }
         "opencode-failover"
         "@mumme-it/opencode-caveman@1"
-        # per-turn/session cost, cache reuse, latency; server-side string
-        # form per usage-insights 0.7.x docs - Desktop reads only this file,
-        # and a cli.json entry would load the TUI part twice (needs >= 2.6.3)
-        "opencode-usage-insights@0.7.1"
       ];
       provider.opencode.options.apiKey = "{env:OPENCODE_API_KEY}";
       provider.openrouter.options.apiKey = "{env:OPENROUTER_API_KEY}";
