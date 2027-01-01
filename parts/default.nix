@@ -46,7 +46,7 @@
         in
         {
           type = "app";
-          program = lib.getExe env;
+          program = "${env}/bin/mkdocs";
         };
 
       pre-commit.settings = {
