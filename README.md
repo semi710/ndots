@@ -4,7 +4,7 @@
 
 <div align="center">
 
-<small><small>**[gdots](https://github.com/niksingh710/gdots) + [cdots](https://github.com/niksingh710/cdots)**</small>
+<small><small>**[gdots](https://github.com/semi710/gdots) + [cdots](https://github.com/semi710/cdots)**</small>
 
 </div>
 
@@ -14,7 +14,7 @@
 <td align="center">
 <img width="2000" height="0"><br>
 
-My **[NixOS](https://nixos.org) + [nix-darwin](https://github.com/LnL7/nix-darwin)** configuration built with flakes.<br>
+My **[NixOS](https://nixos.org) + [nix-darwin](https://github.com/nix-darwin/nix-darwin)** configuration built with flakes.<br>
 Modularized via **[Flake-Parts](https://flake.parts)** and auto-wired with **[nix-wire](https://github.com/semi710/nix-wire)**.<br>
 <small>**Fully CLI-based** - accessed via SSH + Tailscale</small>
 
