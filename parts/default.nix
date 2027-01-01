@@ -1,19 +1,25 @@
-{ inputs, self, ... }:
+{ inputs, lib, ... }:
 {
   imports = [
     (inputs.git-hooks + /flake-module.nix)
     inputs.treefmt-nix.flakeModule
   ];
 
-  flake = {
-    disko = import ./disko;
+  # Merge the external docs starter with nix-wire's directory templates.
+  options.flake.templates = lib.mkOption {
+    type = lib.types.lazyAttrsOf lib.types.raw;
   };
 
-  perSystem =
+  config.flake = {
+    disko = import ./disko;
+    templates.docs = inputs.docs-theme.templates.docs;
+  };
+
+  config.perSystem =
     {
       pkgs,
+      system,
       config,
-      lib,
       ...
     }:
     {
@@ -35,19 +41,10 @@
         '';
       };
 
-      apps.docs =
-        let
-          env = pkgs.python3.withPackages (
-            ps: with ps; [
-              mkdocs
-              mkdocs-material
-            ]
-          );
-        in
-        {
-          type = "app";
-          program = "${env}/bin/mkdocs";
-        };
+      apps.docs = {
+        type = "app";
+        program = lib.getExe inputs.docs-theme.packages.${system}.default;
+      };
 
       pre-commit.settings = {
         hooks.treefmt = {

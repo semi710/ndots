@@ -1,2 +1,0 @@
-doc:
-    nix run "${DOCS_THEME:-github:semi710/docs-theme/v1}" -- serve
