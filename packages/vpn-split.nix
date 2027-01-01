@@ -76,9 +76,18 @@ let
     MIXED_PORT=7890
     CTRL="127.0.0.1:9090"
 
-    say()  { printf '\033[1;32m==>\033[0m %s\n' "$*"; }
-    warn() { printf '\033[1;33m!!\033[0m %s\n' "$*" >&2; }
-    err()  { printf '\033[1;31mxx\033[0m %s\n' "$*" >&2; }
+    # Colors: on only for interactive tty and when NO_COLOR is unset,
+    # so captured output (eval "$(vpn-split cli)") stays escape-free.
+    if [[ -t 1 && -z "''${NO_COLOR:-}" ]]; then
+      C_G=$'\033[1;32m'; C_Y=$'\033[1;33m'; C_R=$'\033[1;31m'
+      C_C=$'\033[36m';  C_D=$'\033[2m';   C_B=$'\033[1m';  C_0=$'\033[0m'
+    else
+      C_G="" C_Y="" C_R="" C_C="" C_D="" C_B="" C_0=""
+    fi
+    say()  { printf '%s==>%s %s%s%s\n' "$C_G" "$C_0" "$C_B" "$*" "$C_0"; }
+    warn() { printf '%s!!%s %s%s%s\n' "$C_Y" "$C_0" "$C_Y" "$*" "$C_0" >&2; }
+    err()  { printf '%sxx%s %s%s%s\n' "$C_R" "$C_0" "$C_R" "$*" "$C_0" >&2; }
+    kv()   { printf '  %s%s%s %s\n' "$C_C" "$1" "$C_0" "$2"; }
 
     active_iface() {
       for iface in $(ifconfig -lu); do
@@ -157,11 +166,12 @@ let
 
       echo
       say "ON. Work domains -> GP, everything else -> direct ($iface)."
-      echo "    No system proxy is set - point apps at the proxy per-app:"
-      echo "      proxy: 127.0.0.1:$MIXED_PORT   PAC: file://$CONFIG_DIR/proxy.pac"
-      echo "      Zen uses its declarative PAC - no action needed."
-      echo "    Edit rules in: $CONFIG  (then: vpn-split reload)"
-      echo "    Reset back to baseline: vpn-split reset"
+      printf '%s  no system proxy is set - point apps at the proxy per-app:%s\n' "$C_D" "$C_0"
+      kv "proxy:" "127.0.0.1:$MIXED_PORT   (PAC: file://$CONFIG_DIR/proxy.pac)"
+      printf '%s  Zen uses its declarative PAC - no action needed.%s\n' "$C_D" "$C_0"
+      echo
+      kv "edit rules:" "$CONFIG  (then: vpn-split reload)"
+      kv "reset:" "vpn-split reset"
     }
 
     cmd_reset() {
@@ -188,22 +198,22 @@ let
     cmd_status() {
       if is_running; then
         say "mihomo: running (pid $(cat "$PIDFILE"))"
-        echo "  runtime config: $RUNTIME_CONFIG"
-        echo "  log: $LOGFILE"
-        echo "  version: $($CURL -s http://$CTRL/version 2>/dev/null || echo '(api unreachable)')"
+        kv "runtime config:" "$RUNTIME_CONFIG"
+        kv "log:" "$LOGFILE"
+        kv "version:" "$($CURL -s http://$CTRL/version 2>/dev/null || echo '(api unreachable)')"
       else
         warn "mihomo: not running"
       fi
       echo
-      echo "proxy endpoints (for manual browser config):"
-      echo "  HTTP/SOCKS proxy: 127.0.0.1:$MIXED_PORT"
-      echo "  PAC file:         file://$CONFIG_DIR/proxy.pac"
-      echo "  control API:      http://$CTRL"
+      printf '%sproxy endpoints%s (manual browser config):\n' "$C_B" "$C_0"
+      kv "HTTP/SOCKS:" "127.0.0.1:$MIXED_PORT"
+      kv "PAC file:" "file://$CONFIG_DIR/proxy.pac"
+      kv "control API:" "http://$CTRL"
       echo
-      echo "system proxy (scutil):"
+      printf '%ssystem proxy%s (scutil):\n' "$C_B" "$C_0"
       scutil --proxy 2>/dev/null | grep -E 'Enable|Proxy|Port' | sed 's/^/  /' || echo "  (unavailable)"
       echo
-      echo "active iface: $(active_iface 2>/dev/null || echo '?')"
+      kv "active iface:" "$(active_iface 2>/dev/null || echo '?')"
     }
 
     cmd_reload() {
@@ -228,7 +238,10 @@ let
       for d in "''${domains[@]}"; do
         local code
         code="$($CURL -sS -o /dev/null -w '%{http_code}' --max-time 8 -x "http://127.0.0.1:$MIXED_PORT" "https://$d" 2>/dev/null || echo 'FAIL')"
-        printf '  %-22s -> HTTP %s\n' "$d" "$code"
+        local cstr="$C_R"
+        [[ "$code" == 2* ]] && cstr="$C_G"
+        [[ "$code" == 3* || "$code" == 000 ]] && cstr="$C_Y"
+        printf '  %-22s -> %sHTTP %s%s\n' "$d" "$cstr" "$code" "$C_0"
       done
     }
 
@@ -309,11 +322,11 @@ let
       no-proxy) cmd_no_proxy ;;
       cli)    cmd_cli "$@" ;;
       logs)   cmd_logs ;;
-      *)
+      -h|--help|help)
         cat <<HELP
-    vpn-split - route work domains via GlobalProtect, rest direct.
+    ''${C_B}vpn-split''${C_0} - route work domains via GlobalProtect, rest direct.
 
-    Commands:
+    ''${C_C}Commands:''${C_0}
       enable            start mihomo (per-app proxy only, no system changes)
       reset | disable | stop   stop mihomo
       status            show running state + proxy endpoints + settings
@@ -321,13 +334,25 @@ let
       test              test routing decisions for sample domains
       logs              tail the mihomo log
       no-proxy          print NO_PROXY list for CLI proxy env
-      cli               print proxy env exports - eval "$(vpn-split cli)"
-      cli off           print unsets - eval "$(vpn-split cli off)"
+      cli               print proxy env exports - eval "\$(vpn-split cli)"
+      cli off           print unsets - eval "\$(vpn-split cli off)"
 
     Edit rules in: $CONFIG
     Point apps at 127.0.0.1:7890 or the PAC in $CONFIG_DIR.
     Zen proxy is managed declaratively via PAC (Home Manager).
+
+    ''${C_C}zsh helper''${C_0} - launch an app through the proxy (add to your shell config):
+      open-proxy() {
+        command -v open >/dev/null || { echo "macOS only" >&2; return 1; }
+        nc -z 127.0.0.1 7890 2>/dev/null || { echo "mihomo down - run: vpn-split enable" >&2; return 1; }
+        [ -n "\$1" ] || { echo "usage: open-proxy <App>"; return 1; }
+        open -a "\$1" --args --proxy-server=http://127.0.0.1:7890
+      }
+    Electron/Chromium apps honor --proxy-server; quit the app first.
     HELP
+        exit 0 ;;
+      *)
+        err "unknown command: ''${1:-}. try: vpn-split --help"
         exit 1 ;;
     esac
   '';
