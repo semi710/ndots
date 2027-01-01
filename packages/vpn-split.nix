@@ -113,32 +113,13 @@ let
         echo "## active interface"
         active_iface || true
         echo
-        echo "## web proxy (Wi-Fi)"
-        networksetup -getwebproxy "Wi-Fi" 2>/dev/null || true
+        echo "## system proxy (scutil, read-only)"
+        scutil --proxy 2>/dev/null || true
         echo
         echo "## default route"
         route -n get default 2>/dev/null || true
       } > "$STATEFILE"
       echo "  saved."
-    }
-
-    set_system_proxy() {
-      local iface="''${1:-Wi-Fi}"
-      say "Setting system proxy on $iface (best-effort; GP may suppress)"
-      sudo networksetup -setwebproxy "$iface" 127.0.0.1 "$MIXED_PORT" 2>/dev/null || true
-      sudo networksetup -setsecurewebproxy "$iface" 127.0.0.1 "$MIXED_PORT" 2>/dev/null || true
-      sudo networksetup -setsocksfirewallproxy "$iface" 127.0.0.1 "$MIXED_PORT" 2>/dev/null || true
-      sudo networksetup -setwebproxystate "$iface" on 2>/dev/null || true
-      sudo networksetup -setsecurewebproxystate "$iface" on 2>/dev/null || true
-      sudo networksetup -setsocksfirewallproxystate "$iface" on 2>/dev/null || true
-    }
-
-    unset_system_proxy() {
-      local iface="''${1:-Wi-Fi}"
-      say "Unsetting system proxy on $iface"
-      sudo networksetup -setwebproxystate "$iface" off 2>/dev/null || true
-      sudo networksetup -setsecurewebproxystate "$iface" off 2>/dev/null || true
-      sudo networksetup -setsocksfirewallproxystate "$iface" off 2>/dev/null || true
     }
 
     cmd_enable() {
@@ -174,12 +155,12 @@ let
       fi
       echo "  pid $(cat "$PIDFILE")"
 
-      set_system_proxy "Wi-Fi"
-
       echo
       say "ON. Work domains -> GP, everything else -> direct ($iface)."
+      echo "    No system proxy is set - point apps at the proxy per-app:"
+      echo "      proxy: 127.0.0.1:$MIXED_PORT   PAC: file://$CONFIG_DIR/proxy.pac"
+      echo "      Zen uses its declarative PAC - no action needed."
       echo "    Edit rules in: $CONFIG  (then: vpn-split reload)"
-      echo "    Zen uses PAC fallback - no restart needed."
       echo "    Reset back to baseline: vpn-split reset"
     }
 
@@ -194,12 +175,11 @@ let
         warn "mihomo not running"
       fi
 
-      unset_system_proxy "Wi-Fi"
       rm -f "$RUNTIME_CONFIG"
 
       echo
       if (( had_proxy )); then
-        say "OFF. Zen falls back to DIRECT (GP-only). No restart needed."
+        say "OFF. Apps fall back per their own settings. No restart needed."
       else
         say "Already at baseline."
       fi
@@ -256,6 +236,52 @@ let
       tail -f "$LOGFILE"
     }
 
+    # Print shell exports for the caller to eval: eval "$(vpn-split cli)"
+    # A child process cannot set the parent shell's env, so this prints
+    # the statements instead. Bare invocation (stdout = tty) shows usage
+    # + how to point mac apps at the proxy instead.
+    cmd_cli() {
+        if [[ "''${2:-}" == off ]]; then
+            if [[ -t 1 ]]; then
+                say 'disable proxy env in this shell with:'
+                echo '  eval "$(vpn-split cli off)"'
+                return 0
+            fi
+            cat <<'ENV'
+    unset http_proxy https_proxy all_proxy no_proxy
+    ENV
+            return 0
+        fi
+        if ! is_running; then
+            warn "mihomo not running - exports will point at a dead proxy"
+            warn "start it first: vpn-split enable"
+        fi
+        if [[ -t 1 ]]; then
+            say 'activate proxy env in this shell with:'
+            echo '  eval "$(vpn-split cli)"'
+            echo
+            echo 'point mac apps at the proxy (quit the app first):'
+            echo '  open -a "Google Chrome" --args --proxy-server=http://127.0.0.1:7890'
+            echo '  open -a Discord --args --proxy-server=http://127.0.0.1:7890'
+            echo '  open -a Slack --args --proxy-server=http://127.0.0.1:7890'
+            echo 'most Electron apps accept --proxy-server; check the app first.'
+            echo
+            echo 'one-off CLI use:'
+            echo '  curl -x http://127.0.0.1:7890 https://example.com'
+            echo
+            say 'disable again with: eval "$(vpn-split cli off)"'
+            return 0
+        fi
+        local np
+        np="$(cmd_no_proxy)"
+        cat <<ENV
+    export http_proxy=http://127.0.0.1:$MIXED_PORT
+    export https_proxy=http://127.0.0.1:$MIXED_PORT
+    export all_proxy=socks5://127.0.0.1:$MIXED_PORT
+    export no_proxy="$np"
+    ENV
+    }
+
     # Print a no_proxy string derived from config.yaml rules that route to
     # direct-vpn (those domains go through GP, not mihomo - so CLI tools
     # with proxy_on should skip the proxy for them). Always includes
@@ -281,20 +307,25 @@ let
       reload) cmd_reload ;;
       test)   cmd_test ;;
       no-proxy) cmd_no_proxy ;;
+      cli)    cmd_cli "$@" ;;
       logs)   cmd_logs ;;
       *)
         cat <<HELP
     vpn-split - route work domains via GlobalProtect, rest direct.
 
     Commands:
-      enable            start mihomo, set system proxy (best-effort)
-      reset | disable | stop   stop mihomo, unset system proxy
+      enable            start mihomo (per-app proxy only, no system changes)
+      reset | disable | stop   stop mihomo
       status            show running state + proxy endpoints + settings
       reload            re-read config.yaml without restart (after editing rules)
       test              test routing decisions for sample domains
       logs              tail the mihomo log
+      no-proxy          print NO_PROXY list for CLI proxy env
+      cli               print proxy env exports - eval "$(vpn-split cli)"
+      cli off           print unsets - eval "$(vpn-split cli off)"
 
     Edit rules in: $CONFIG
+    Point apps at 127.0.0.1:7890 or the PAC in $CONFIG_DIR.
     Zen proxy is managed declaratively via PAC (Home Manager).
     HELP
         exit 1 ;;
