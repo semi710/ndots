@@ -16,8 +16,7 @@ This is the **hub host** - runs central services for the network.
 
 - **[Beszel hub](../services/beszel.md)** - monitoring dashboard, agents from all hosts connect here
 - **[MLTB](../services/mltb.md)** - mirror-leech-telegram-bot; Drive uploads need separate write credentials
-- **DriveHost** - read-only file browser for a selected subtree of the Drive mount, listening on `127.0.0.1:8787`
-- **[Jellyfin](../services/jellyfin.md)** - media server over the gdrive mount
+- **[DriveHost](https://drivehost.semi.sh/)** - read-only file browser for a selected subtree of the Drive mount, listening on `127.0.0.1:8787`. Caddy serves it at `drive.semi.sh`. The systemd service caches generated thumbnails in `/var/cache/drivehost`.
 - **[Stirling PDF](../services/stirling-pdf.md)** - self-hosted PDF tools, branded "semi.sh PDF"
 - **[Caddy](../services/caddy.md)** - reverse proxy (imperative config, no rebuild needed)
 - **[Tailscale](../services/tailscale.md)** - mesh VPN

@@ -35,16 +35,12 @@ in
 
   services.drivehost = lib.mkIf mount.enable {
     enable = true;
+    username = "drivehost@semi.sh";
     directory = "${mount.mountpoint}/${driveFolder}";
     passwordFile = config.sops.secrets."drivehost/password".path;
   };
 
   systemd.services = lib.mkIf mount.enable {
-    jellyfin = {
-      wants = [ "rclone-mount.service" ];
-      after = [ "rclone-mount.service" ];
-      serviceConfig.SupplementaryGroups = [ mount.accessGroup ];
-    };
     drivehost = {
       requires = [ "rclone-mount.service" ];
       after = [ "rclone-mount.service" ];

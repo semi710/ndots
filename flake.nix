@@ -102,7 +102,7 @@
     # machines that build). Bump with: `nix flake update pryto`.
     pryto.url = "git+ssh://git@github.com/semi710/pryto";
     pryto.inputs.nixpkgs.follows = "nixpkgs";
-    drivehost.url = "git+ssh://git@github.com/semi710/drivehost";
+    drivehost.url = "github:semi710/drivehost";
     drivehost.inputs.nixpkgs.follows = "nixpkgs";
 
     # Understand Anything - codebase-to-knowledge-graph skills (/understand*).

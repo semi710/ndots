@@ -286,17 +286,17 @@
         "treefmt-nix": "treefmt-nix_2"
       },
       "locked": {
-        "lastModified": 1798871317,
-        "narHash": "sha256-SLno1wNrlXJTX+g4+XhdYsjbSzgfhHNohEZ5sbk1UnY=",
-        "ref": "refs/heads/master",
-        "rev": "6b3dfde5b3fa9a7d2e72df41d8d749ddf13e5bb4",
-        "revCount": 4,
-        "type": "git",
-        "url": "ssh://git@github.com/semi710/drivehost"
+        "lastModified": 1798872453,
+        "narHash": "sha256-XVsghJUxOOQXpTU2VDgIorowsb1YIdl6TZf3xgK15OU=",
+        "owner": "semi710",
+        "repo": "drivehost",
+        "rev": "4422398196432038882d27fe006f4d4731fc95de",
+        "type": "github"
       },
       "original": {
-        "type": "git",
-        "url": "ssh://git@github.com/semi710/drivehost"
+        "owner": "semi710",
+        "repo": "drivehost",
+        "type": "github"
       }
     },
     "firefox-addons": {

@@ -1,16 +1,16 @@
 # Jellyfin
 
-[Jellyfin](https://jellyfin.org) - media server with a full library UI (posters, metadata, watch progress). Runs on **obox**, serving the gdrive media that [MLTB](mltb.md) mirrors in.
+[Jellyfin](https://jellyfin.org) is an optional media server module. It is
+disabled on **obox**, including the bootstrap service and flattening timer.
+The Jellyfin database and encrypted credentials are retained. The old
+`media.semi.sh` and `jellyfin.semi.sh` proxies have been removed.
 
-## Configuration
+## Current configuration
 
-- **Public** at `https://jellyfin.semi.sh` via Caddy (route in `/etc/caddy/Caddyfile` on obox); port 8096 itself stays closed
-- gdrive mounted at `/mnt/gdrive` via the `rclone-mount` module (FUSE, VFS cache capped at 20G in `/var/cache/rclone-mount`, streaming-tuned chunk/read-ahead flags)
-- The mount and flattening timer stay disabled until `hosts/nixos/obox/drive.nix` enables the read-only mount. The mount uses `rclone/obox` in `secrets/server.yaml`, not the bot's credentials.
-- The mount covers My Drive. `driveFolder` selects the subtree visible to DriveHost, independently of Jellyfin's `Bot` folder. Set `drivehost/password` to a separate random password of at least 20 characters before enabling the mount. DriveHost listens on loopback port 8787.
-- New files appear automatically: rclone polls gdrive for changes (~1 min)
-- Software transcoding only (Neoverse-N1 has no GPU) - 1080p is fine, 4K transcodes will struggle; prefer direct play clients
-- **Flat media view:** the `jellyfin-flatten` timer (every 10 min) mirrors every video under `/mnt/gdrive/Bot` as symlinks into `/var/lib/jellyfin-flat`, so Jellyfin can use a flat library instead of browsing the task-folder tree. Point the library at `/var/lib/jellyfin-flat` for a clean poster wall while gdrive keeps its structure.
+`hosts/nixos/obox/drive.nix` mounts My Drive read-only at `/mnt/gdrive`
+using `rclone/obox`. Only the folder selected by `driveFolder` is visible
+to [DriveHost](https://drivehost.semi.sh/). The rest of this guide applies
+only if you opt into Jellyfin on a host.
 
 ## Playback on this CPU
 
@@ -42,7 +42,7 @@ jellyfin:
 
 **Password rotation:** sops is the source of truth. Change `jellyfin.<host>.password` in sops and redeploy/restart - the bootstrap notices the old password still authenticates, and rotates Jellyfin to the new one. Don't change the password in the Jellyfin UI; if you did, change it back (or update sops to match) or the bootstrap unit will fail with a clear log.
 
-**New server:** add a `jellyfin.<host>.username` + `jellyfin.<host>.password` sops entry, copy the host file, adjust the mount/library paths.
+**New server:** add the two SOPS entries, import the Jellyfin module and adjust the mount and library paths. Grant the service membership in the mount reader group.
 
 ## Modules
 
