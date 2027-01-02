@@ -6,7 +6,8 @@
 
 - **Public** at `https://jellyfin.semi.sh` via Caddy (route in `/etc/caddy/Caddyfile` on obox); port 8096 itself stays closed
 - gdrive mounted at `/mnt/gdrive` via the `rclone-mount` module (FUSE, VFS cache capped at 20G in `/var/cache/rclone-mount`, streaming-tuned chunk/read-ahead flags)
-- Reuses the mltb sops secret `mltb/rclone.conf` - same gdrive remote the bot uploads to
+- The mount and flattening timer stay disabled until `hosts/nixos/obox/drive.nix` enables the read-only mount. The mount uses `rclone/obox` in `secrets/server.yaml`, not the bot's credentials.
+- The mount covers My Drive. `driveFolder` selects the subtree visible to DriveHost, independently of Jellyfin's `Bot` folder. Set `drivehost/password` to a separate random password of at least 20 characters before enabling the mount. DriveHost listens on loopback port 8787.
 - New files appear automatically: rclone polls gdrive for changes (~1 min)
 - Software transcoding only (Neoverse-N1 has no GPU) - 1080p is fine, 4K transcodes will struggle; prefer direct play clients
 - **Flat media view:** the `jellyfin-flatten` timer (every 10 min) mirrors every video under `/mnt/gdrive/Bot` as symlinks into `/var/lib/jellyfin-flat`, so Jellyfin can use a flat library instead of browsing the task-folder tree. Point the library at `/var/lib/jellyfin-flat` for a clean poster wall while gdrive keeps its structure.
@@ -52,7 +53,7 @@ services.rclone-mount = {
   enable = true;
   remote = "gdrive:";
   mountpoint = "/mnt/gdrive";
-  configFilePath = config.sops.secrets."mltb/rclone.conf".path;
+  configFilePath = config.sops.secrets."rclone/obox".path;
   cacheMaxSize = "20G";
   extraArgs = [ ];  # e.g. [ "--dir-cache-time" "1h" ]
 };
@@ -87,4 +88,4 @@ journalctl -u rclone-mount -f        # mount errors, drive API rate limits
 ls /mnt/gdrive                       # mount sanity check
 ```
 
-If the mount fails after a token revoke: `sops edit secrets/server.yaml` (the OAuth token lives in `mltb.rclone.conf`), then `systemctl restart rclone-mount mltb`.
+After revocation, authorize a new `gdrive` remote with `drive.readonly` and no root folder override. Replace `rclone/obox` with the entire configuration as a multiline string and redeploy. The mount copies it into a private runtime directory so rclone can refresh access tokens.

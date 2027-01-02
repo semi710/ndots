@@ -1,5 +1,3 @@
-# rclone mount as a systemd service - FUSE mount of a single rclone remote.
-# The config comes from a sops-rendered rclone.conf passed via configFilePath.
 {
   config,
   lib,
@@ -26,8 +24,14 @@ in
     };
 
     configFilePath = lib.mkOption {
-      type = lib.types.path;
-      description = "Path to an rclone.conf (e.g. a sops secret). Read-only is fine.";
+      type = lib.types.str;
+      description = "Absolute runtime path to an rclone.conf, typically a sops-nix secret.";
+    };
+
+    accessGroup = lib.mkOption {
+      type = lib.types.str;
+      default = "rclone-readers";
+      description = "Local group allowed to read the mount.";
     };
 
     cacheMaxSize = lib.mkOption {
@@ -44,7 +48,7 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    # --allow-other so non-root services (e.g. jellyfin) can read the mount
+    users.groups.${cfg.accessGroup} = { };
     programs.fuse.userAllowOther = lib.mkDefault true;
 
     systemd.services.rclone-mount = {
@@ -53,25 +57,34 @@ in
       after = [ "network-online.target" ];
       wants = [ "network-online.target" ];
 
+      path = [ pkgs.fuse3 ];
       preStart = ''
-        # clear a stale mount left by a killed rclone (e.g. the unit restarted
-        # while something held file handles open) - systemd guarantees the
-        # previous process is dead before we run, so any mount here is orphaned
-        ${pkgs.fuse3}/bin/fusermount3 -uz ${cfg.mountpoint} 2>/dev/null || true
-        mkdir -p ${cfg.mountpoint}
+        mkdir -p ${lib.escapeShellArg cfg.mountpoint}
+        # OAuth refreshes need a writable copy, never the SOPS-managed source.
+        install -m600 ${lib.escapeShellArg cfg.configFilePath} "$RUNTIME_DIRECTORY/rclone.conf"
       '';
 
       serviceConfig = {
-        # rclone in the foreground; the kernel cleans up the mount on exit
-        ExecStart = lib.concatStringsSep " " (
+        Type = "notify";
+        Group = cfg.accessGroup;
+        RuntimeDirectory = "rclone-mount";
+        RuntimeDirectoryMode = "0700";
+        CacheDirectoryMode = "0700";
+        ExecStart = lib.escapeShellArgs (
           [
             (lib.getExe pkgs.rclone)
             "mount"
             cfg.remote
             cfg.mountpoint
             "--config"
-            cfg.configFilePath
+            "%t/rclone-mount/rclone.conf"
+            "--read-only"
             "--allow-other"
+            "--default-permissions"
+            "--umask"
+            "027"
+            "--option"
+            "auto_unmount"
             "--vfs-cache-mode"
             "full"
             "--vfs-cache-max-size"

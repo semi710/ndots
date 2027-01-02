@@ -56,7 +56,6 @@ modules/
   nixos/
     default.nix          # base system: imports flakeModules.nix, stylix, homeModules.default; nix-ld, envfs, base packages
     beszel.nix           # monitoring agent
-    filebrowser.nix      # FileBrowser Quantum service (custom options)
     virtualisation.nix   # docker (system+rootless) + podman
     tailscale.nix        # mesh VPN (just enables the service)
     intel.nix            # Intel graphics + microcode
@@ -106,7 +105,6 @@ imports = [
   flake.nixosModules.beszel
   flake.nixosModules.tailscale
   flake.nixosModules.virtualisation
-  flake.nixosModules.filebrowser
 ];
 ```
 
@@ -230,9 +228,9 @@ creation_rules:
 
 | File | Age key | Hosts | Contents |
 |---|---|---|---|
-| `secrets/office.yaml` | office | semi, dsd | Tailscale auth, nix access token, syncthing certs, filebrowser passwords |
-| `secrets/server.yaml` | office | obox, mach | Tailscale auth, beszel creds/SSH key, filebrowser passwords |
-| `secrets/keys.yaml` | personal | - | User password, tokens (github, cachix, nix-access, ai/*), SSH keys, syncthing certs, rclone config |
+| `secrets/office.yaml` | office | semi, dsd | Tailscale auth, nix access token, syncthing certs |
+| `secrets/server.yaml` | office | obox, mach | Tailscale auth, beszel creds/SSH key, rclone config, DriveHost password |
+| `secrets/keys.yaml` | personal | - | User password, tokens (github, cachix, nix-access, ai/*), SSH keys, syncthing certs |
 
 !!! note "Same key, separate files"
     Both files use the same age key. Separate files organize settings but do not isolate access. Use different recipients if the machines need different levels of access.

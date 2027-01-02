@@ -1,12 +1,9 @@
-# Jellyfin media server browsing the gdrive media that mltb mirrors into.
-# gdrive is mounted via rclone (reuses the mltb sops secret - same remote).
 # Admin credentials and the library are declarative (modules/nixos/jellyfin.nix):
 # sops is the source of truth for the admin password.
 # Tailscale-only: port 8096, firewall stays closed.
 {
   config,
   flake,
-  lib,
   pkgs,
   ...
 }:
@@ -14,7 +11,8 @@ let
   flattenScript = pkgs.writeShellScript "jellyfin-flatten" ''
     set -euo pipefail
     FLAT="$STATE_DIRECTORY"
-    SRC=/mnt/gdrive/Bot
+    SRC=${config.services.rclone-mount.mountpoint}/Bot
+    test -d "$SRC"
 
     # rebuild the flat view: clear, rescan, symlink every video into it,
     # name collisions resolve by keeping the first (task dirs contain copies)
@@ -29,30 +27,8 @@ let
 in
 {
   imports = [
-    flake.nixosModules.rclone-mount
     flake.nixosModules.jellyfin
   ];
-
-  services.rclone-mount = {
-    enable = true;
-    remote = "gdrive:";
-    mountpoint = "/mnt/gdrive";
-    # same gdrive remote mltb uploads to - secret declared in mltb.nix
-    configFilePath = config.sops.secrets."mltb/rclone.conf".path;
-    cacheMaxSize = "20G";
-    # streaming tuning: fast seek starts (32M chunks) + aggressive
-    # read-ahead into the VFS cache so skips land on cached data
-    extraArgs = [
-      "--vfs-read-chunk-size"
-      "32M"
-      "--vfs-read-chunk-size-limit"
-      "2G"
-      "--vfs-read-ahead"
-      "512M"
-      "--buffer-size"
-      "64M"
-    ];
-  };
 
   sops.secrets."jellyfin/obox/username" = { };
   sops.secrets."jellyfin/obox/password" = { };
@@ -79,17 +55,13 @@ in
     ];
   };
 
-  systemd.services.jellyfin = {
-    wants = [ "rclone-mount.service" ];
-    after = [ "rclone-mount.service" ];
-  };
-
   # gdrive keeps its task-folder structure; Jellyfin gets a flat symlink
   # view of every video file under Bot/ - point the library at /var/lib/jellyfin-flat
   systemd.services.jellyfin-flatten = {
+    enable = config.services.rclone-mount.enable;
     description = "Flatten gdrive media into a symlink dir for Jellyfin";
     after = [ "rclone-mount.service" ];
-    wants = [ "rclone-mount.service" ];
+    requires = [ "rclone-mount.service" ];
     serviceConfig = {
       Type = "oneshot";
       ExecStart = "${flattenScript}";
@@ -99,6 +71,7 @@ in
   };
 
   systemd.timers.jellyfin-flatten = {
+    enable = config.services.rclone-mount.enable;
     wantedBy = [ "timers.target" ];
     timerConfig = {
       OnCalendar = "*:0/10";

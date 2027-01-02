@@ -15,10 +15,10 @@
 This is the **hub host** - runs central services for the network.
 
 - **[Beszel hub](../services/beszel.md)** - monitoring dashboard, agents from all hosts connect here
-- **[MLTB](../services/mltb.md)** - mirror-leech-telegram-bot, uploads to gdrive via rclone
+- **[MLTB](../services/mltb.md)** - mirror-leech-telegram-bot; Drive uploads need separate write credentials
+- **DriveHost** - read-only file browser for a selected subtree of the Drive mount, listening on `127.0.0.1:8787`
 - **[Jellyfin](../services/jellyfin.md)** - media server over the gdrive mount
 - **[Stirling PDF](../services/stirling-pdf.md)** - self-hosted PDF tools, branded "semi.sh PDF"
-- **[FileBrowser Quantum](../services/filebrowser.md)** - serves `/` + user home
 - **[Caddy](../services/caddy.md)** - reverse proxy (imperative config, no rebuild needed)
 - **[Tailscale](../services/tailscale.md)** - mesh VPN
 - **[Syncthing](../services/syncthing.md)** - file sync (`~/.notes`, `~/.dump`)
@@ -82,7 +82,6 @@ Imperative config at `/etc/caddy/Caddyfile` - edit directly on the box, `systemc
 ```nix
 networking.firewall.allowedTCPPorts = [ 80 443 3090 ];
 # 80/443 = Caddy, 3090 = Beszel hub
-# FileBrowser is Tailscale-only (not opened publicly)
 ```
 
 ## Secrets
@@ -93,13 +92,13 @@ Uses `secrets/server.yaml` (office age key):
 - `beszel/token` (agent), `beszel/ssh_key`, `beszel/username`, `beszel/password` (hub)
 - `syncthing/obox/password`, `syncthing/obox/cert`, `syncthing/obox/key`
 - `naste/user`, `naste/pass`
-- `filebrowser/obox`
+- `rclone/obox`, `drivehost/password`
 
 ## Files
 
 - `hosts/nixos/common/cloud.nix` - shared cloud server config and services
 - `hosts/nixos/obox/default.nix` - host entrypoint
-- `hosts/nixos/obox/filebrowser.nix` - FileBrowser Quantum service
+- `hosts/nixos/obox/drive.nix` - read-only Drive mount and DriveHost subtree
 - `hosts/nixos/obox/naste.nix` - naste server
 - `hosts/nixos/obox/stirling-pdf.nix` - Stirling PDF service
 - `hosts/nixos/obox/disk.nix` - disko partitioning

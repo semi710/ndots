@@ -11,7 +11,6 @@
 
 ## Services
 
-- **FileBrowser Quantum** - serves `/run/media/niksingh710/` (external media) + user home
 - **Beszel agent** - monitors system + rootless Docker (runs as user, SKIP_GPU=true)
 - **Tailscale** - mesh VPN
 - **Docker** - system + rootless via shared [virtualisation](../modules/nixos.md#virtualisationnix) module
@@ -36,7 +35,6 @@ Via [nixosModules.noctalia](../modules/nixos.md#noctalia) +
 imports = [
   flake.nixosModules.default       # base system
   flake.nixosModules.hardware      # audio, bluetooth, touchpad
-  flake.nixosModules.filebrowser
   flake.nixosModules.beszel
   flake.nixosModules.tailscale
   flake.nixosModules.virtualisation
@@ -55,13 +53,6 @@ services.beszel.agent.environment.SKIP_GPU = "true";
 
 # Rootless docker agent - runs as user to access /run/user/1000/docker.sock
 services.beszel.agent.environment.DOCKER_HOST = "unix:///run/user/1000/docker.sock";
-
-# FileBrowser includes external media mount
-services.filebrowser-quantum = {
-  enable = true;
-  sources = [ "/run/media/niksingh710/" ];
-  home = "/home/niksingh710";
-};
 
 # Auto-login on TTY (fallback while greetd owns the graphical VT)
 services.getty.autologinUser = "niksingh710";
@@ -87,7 +78,6 @@ System level uses `secrets/server.yaml` (office age key):
 
 - `tailscale_auth_key`
 - `beszel/token`
-- `filebrowser/mach`
 - `user-password`
 
 Home level uses `secrets/keys.yaml` (personal age key):
@@ -95,7 +85,6 @@ Home level uses `secrets/keys.yaml` (personal age key):
 - `tokens/ai/gemini`, `tokens/ai/openai`, `tokens/ai/openrouter`, `tokens/ai/opencode-zen`
 - `tokens/github`, `tokens/cachix`, `tokens/nix-access`
 - `ssh/private`
-- `rclone/conf`, `rclone/locked-conf`
 - `syncthing/mach/{password,cert,key}`
 
 Home Manager also configures credentials for the model provider and private
