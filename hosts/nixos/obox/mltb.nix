@@ -16,7 +16,7 @@
       "unrar"
     ];
 
-  sops.secrets."mltb/config.py" = { };
+  sops.secrets."mltb/config.py".restartUnits = [ "mltb.service" ];
 
   services.mltb = {
     enable = true;
