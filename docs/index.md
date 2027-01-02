@@ -45,7 +45,6 @@ See [Hosts](hosts/index.md) for per-host details.
 
 - [Beszel](services/beszel.md) - system monitoring hub + agents
 - [Stirling PDF](services/stirling-pdf.md) - self-hosted PDF tools
-- [FileBrowser Quantum](services/filebrowser.md) - web file manager
 - [Caddy](services/caddy.md) - reverse proxy
 - [naste](services/naste.md) - self-hosted paste service
 - [Syncthing](services/syncthing.md) - cross-device file sync
@@ -101,7 +100,6 @@ See [Deployment](guides/deployment.md) for full details.
           system = "x86_64-linux";
           modules = [
             ndots.nixosModules.tailscale
-            ndots.nixosModules.filebrowser
             # ... see modules docs for the full list
           ];
         };

@@ -20,12 +20,6 @@ Record of architectural decisions and their rationale. Update when making new de
 
 **Why:** System Docker socket access requires `PrivateUsers=false`. Rootless Docker isn't used on obox, so the agent can stay dynamic.
 
-## FileBrowser Quantum runs as root
-
-**Decision:** Run as root on all hosts.
-
-**Why:** User home directories on NixOS are `0700`. Running as a specific user can't access other users' homes. Root sees everything. Acceptable because the service is Tailscale-only (not exposed publicly).
-
 ## Caddy config is imperative
 
 **Decision:** `configFile = "/etc/caddy/Caddyfile"` - editable on the box, no rebuild.

@@ -10,11 +10,11 @@ let
 in
 {
   imports = [
+    ../common/retire-state.nix
     (lib.mkAliasOptionModule [ "hm" ] [ "home-manager" "users" me.username ])
     flake.nixosModules.default
     flake.nixosModules.hardware
     flake.nixosModules.noctalia # Umbriel compositor + Noctalia shell desktop
-    flake.nixosModules.filebrowser
     flake.nixosModules.beszel
     flake.nixosModules.tailscale
     flake.nixosModules.virtualisation
@@ -27,19 +27,13 @@ in
     ./hardware.nix
   ];
   networking.firewall = {
+    trustedInterfaces = [ "tailscale0" ];
     allowedTCPPorts = [
       8384
       22000
     ];
     allowedUDPPorts = [ 22000 ];
   };
-  services.filebrowser-quantum = {
-    enable = true;
-    sources = [ "/run/media/${me.username}/" ];
-    home = "/home/${me.username}";
-  };
-  sops.secrets."filebrowser/mach" = { };
-  services.filebrowser-quantum.passwordFile = config.sops.secrets."filebrowser/mach".path;
 
   services.getty.autologinUser = "${me.username}";
 

@@ -21,7 +21,6 @@ Declarative NixOS + nix-darwin configuration with self-hosted services, monitori
 
 ### Done
 - Beszel hub on obox, agents on semi/dsd/obox/mach
-- FileBrowser Quantum on all NixOS hosts (root, Tailscale-only, sops passwords)
 - Stirling PDF on obox (branded "semi.sh PDF", update notifications off)
 - Caddy on obox (imperative config)
 - naste paste service on obox (server) + all hosts (client via home-manager)
@@ -44,7 +43,7 @@ Declarative NixOS + nix-darwin configuration with self-hosted services, monitori
 ## Architecture Summary
 
 - `flake.nix` → `nix-wire.mkFlake` auto-wires modules + hosts from directories
-- `modules/nixos/` → `nixosModules.*` (default, beszel, filebrowser, virtualisation, tailscale, intel, stylix, hardware, hyprland, noctalia, juspay, minecraft)
+- `modules/nixos/` → `nixosModules.*` (default, beszel, virtualisation, tailscale, intel, stylix, hardware, hyprland, noctalia, juspay, minecraft)
 - `modules/home/` → `homeModules.*` (default, shell, editor, ai, browser, terminal, hyprland, noctalia, darwin, stylix, + standalone modules)
 - `modules/darwin/` → `darwinModules.*` (default, settings, yabai, brew, stylix, sharedModules)
 - `modules/flake/nix/` → `flakeModules.nix` (nix package, gc, registry, caches)
@@ -68,7 +67,6 @@ Declarative NixOS + nix-darwin configuration with self-hosted services, monitori
 - `podman.dockerSocket.enable` conflicts with `docker.enable`
 - `oci-containers` defaults to podman if both enabled - set `backend = "docker"` to force
 - Excalidraw `REACT_APP_BACKEND_V2_WS_BASE_URL` is browser-side - must be public URL
-- FileBrowser Quantum indexing `/` can fail if DB is corrupt - clear `/var/lib/filebrowser-quantum/*`
 - obox does NOT import `nixosModules.default` (server, skips stylix/home-default/cachy kernel)
 - ISO forces `nvix.variant = "bare"` and disables android module (scrcpy fails on aarch64)
 - `nix-wire` auto-sets `networking.hostName` from the host directory name

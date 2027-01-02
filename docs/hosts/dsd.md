@@ -10,7 +10,6 @@
 
 ## Services
 
-- **FileBrowser Quantum** - serves `/` + `/home` (all users) + user home
 - **Beszel agent** - system + rootless Docker
 - **Tailscale** - mesh VPN
 - **Docker** - system + rootless
@@ -27,14 +26,7 @@ imports = [
 ];
 ```
 
-The `common/workstation.nix` base imports: [default](../modules/nixos.md#basenix-defaultnix), [juspay](../modules/nixos.md#juspay), sops, disko, [beszel](../modules/nixos.md#beszelnix), [tailscale](../modules/nixos.md#tailscalenix), [virtualisation](../modules/nixos.md#virtualisationnix), [filebrowser](../modules/nixos.md#filebrowsernix).
-
-## Notable Config
-
-```nix
-# FileBrowser serves root + all user homes
-services.filebrowser-quantum.sources = [ "/" "/home" ];
-```
+The `common/workstation.nix` base imports: [default](../modules/nixos.md#basenix-defaultnix), [juspay](../modules/nixos.md#juspay), sops, disko, [beszel](../modules/nixos.md#beszelnix), [tailscale](../modules/nixos.md#tailscalenix), [virtualisation](../modules/nixos.md#virtualisationnix).
 
 ## Minecraft Server
 

@@ -6,10 +6,10 @@ All NixOS hosts are managed declaratively via flakes. Each host has its own dire
 
 | Host | Arch | CPU | RAM | Disk | User | Key Services |
 |------|------|-----|-----|------|------|---------------|
-| [mach](mach.md) | x86_64 | Intel i7-10510U (4c/8t) | 24 GB | NVMe | niksingh710 | FileBrowser, Beszel agent, Docker |
-| [dsd](dsd.md) | x86_64 | Intel i9-12900KS (16c/24t) | 64 GB | NVMe | nikhil.singh | FileBrowser, Beszel agent, Docker, Minecraft |
-| [semi](semi.md) | x86_64 | Intel i9-14900K (24c/32t) | 128 GB | NVMe | nikhil.singh | FileBrowser, Beszel agent, Docker |
-| [obox](obox.md) | aarch64 | Ampere Neoverse-N1 (4c/4t) | 24 GB | 200G | nikhil | Beszel hub, Stirling PDF, FileBrowser, Caddy, naste |
+| [mach](mach.md) | x86_64 | Intel i7-10510U (4c/8t) | 24 GB | NVMe | niksingh710 | Beszel agent, Docker |
+| [dsd](dsd.md) | x86_64 | Intel i9-12900KS (16c/24t) | 64 GB | NVMe | nikhil.singh | Beszel agent, Docker, Minecraft |
+| [semi](semi.md) | x86_64 | Intel i9-14900K (24c/32t) | 128 GB | NVMe | nikhil.singh | Beszel agent, Docker |
+| [obox](obox.md) | aarch64 | Ampere Neoverse-N1 (4c/4t) | 24 GB | 200G | nikhil | Beszel hub, Stirling PDF, Caddy, naste |
 | [bbox](bbox.md) | aarch64 | Ampere Neoverse-N1 (4c/4t) | 24 GB | 200G | nikhil | Beszel hub, Caddy |
 
 ## Darwin Hosts
@@ -46,7 +46,6 @@ Workstations (semi, dsd) share `hosts/nixos/common/workstation.nix` which import
 - [Beszel](../modules/nixos.md#beszelnix) agent
 - [Tailscale](../modules/nixos.md#tailscalenix)
 - [Virtualisation](../modules/nixos.md#virtualisationnix) (docker + podman)
-- [FileBrowser Quantum](../modules/nixos.md#filebrowsernix)
 
 It also wires:
 
@@ -54,7 +53,6 @@ It also wires:
 - sops age key at `~/.config/sops/age/keys.txt`, default file `secrets/office.yaml`
 - Tailscale auth key from sops
 - Beszel agent as user (rootless Docker) with token from sops
-- FileBrowser password from sops
 - nix access token from sops (via `!include` in `nix.extraOptions`)
 - SSH known hosts for dsd + semi (cross-building)
 
@@ -74,7 +72,7 @@ It also wires:
 - sops age key at `~/.config/sops/age/keys.txt`, default file `secrets/server.yaml`
 - Tailscale auth key from sops
 - Beszel hub credentials and agent token from sops
-Each host then overrides or extends as needed (e.g., mach adds media mount, obox adds FileBrowser, Stirling PDF and naste-server, obox/bbox provide disk and hardware files, dsd adds minecraft).
+Each host then overrides or extends as needed (e.g., obox adds Stirling PDF and naste-server, obox/bbox provide disk and hardware files, dsd adds minecraft).
 
 ## Host Inheritance Summary
 
@@ -82,7 +80,7 @@ Each host then overrides or extends as needed (e.g., mach adds media mount, obox
 |------|------|---------------|
 | semi | `common/workstation.nix` | disk, hardware, extra-users |
 | dsd | `common/workstation.nix` | disk, hardware, extra-users, minecraft |
-| mach | (standalone) | default, hardware, filebrowser, beszel, tailscale, virtualisation, sops, disko |
+| mach | (standalone) | default, hardware, beszel, tailscale, virtualisation, sops, disko |
 | obox | `common/cloud.nix` | disk, hardware, user |
 | bbox | `common/cloud.nix` | disk, hardware, user |
 | jp-mbp | `darwinModules.default` | yabai, sops |

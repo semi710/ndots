@@ -49,7 +49,6 @@ imports = [
   flake.nixosModules.beszel
   flake.nixosModules.tailscale
   flake.nixosModules.virtualisation
-  flake.nixosModules.filebrowser
   flake.inputs.sops-nix.nixosModules.sops
   # ... add home-manager, user config, etc.
 ];

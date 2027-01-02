@@ -9,7 +9,6 @@ NixOS system modules live in `modules/nixos/`. Each is exposed as `flake.nixosMo
 | [base](#basenix-defaultnix) | `nixosModules.default` | Base system: nix settings, stylix, home-manager, base packages |
 | [deploy](#deploynix) | `nixosModules.deploy` | Deploy tooling: `dix` for nh remote diffs |
 | [beszel](#beszelnix) | `nixosModules.beszel` | Beszel monitoring agent |
-| [filebrowser](#filebrowsernix) | `nixosModules.filebrowser` | FileBrowser Quantum web file manager |
 | [virtualisation](#virtualisationnix) | `nixosModules.virtualisation` | Docker (system + rootless) + Podman |
 | [tailscale](#tailscalenix) | `nixosModules.tailscale` | Tailscale mesh VPN |
 | [intel](#intelnix) | `nixosModules.intel` | Intel graphics + microcode |
@@ -29,7 +28,6 @@ NixOS system modules live in `modules/nixos/`. Each is exposed as `flake.nixosMo
     flake.nixosModules.tailscale      # mesh VPN
     flake.nixosModules.virtualisation # docker + podman
     flake.nixosModules.beszel         # monitoring agent
-    flake.nixosModules.filebrowser    # web file manager
   ];
 }
 ```
@@ -120,45 +118,6 @@ Beszel monitoring **agent**. Reports system + Docker stats to the hub on obox.
 
 !!! warning "Rootless Docker"
     On hosts with rootless Docker, the agent must run as the user to traverse the `0700` socket dir. See [Beszel service docs](../services/beszel.md).
-
----
-
-## filebrowser.nix
-
-FileBrowser Quantum - a web-based file manager. Runs as root for full filesystem access, Tailscale-only.
-
-**Options:**
-
-| Option | Type | Default | Description |
-|---|---|---|---|
-| `services.filebrowser-quantum.enable` | bool | `false` | Enable the service |
-| `services.filebrowser-quantum.sources` | list of str | `["/"]` | Source directories to serve |
-| `services.filebrowser-quantum.home` | str | *(required)* | User home dir (auto-added as source) |
-| `services.filebrowser-quantum.port` | port | `4321` | Listen port |
-| `services.filebrowser-quantum.user` | str | `"root"` | systemd user |
-| `services.filebrowser-quantum.passwordFile` | path | *(required)* | sops secret with admin password |
-
-The admin username is auto-derived from `config.networking.hostName`. Update checks are disabled. The `tailscale0` interface is trusted (Tailscale-only access).
-
-**Usage:**
-
-```nix
-{ flake, config, ... }: {
-  imports = [ flake.nixosModules.filebrowser ];
-
-  services.filebrowser-quantum = {
-    enable = true;
-    home = "/home/myuser";
-    sources = [ "/" "/mnt/media" ];
-  };
-  sops.secrets."filebrowser/myhost" = { };
-  services.filebrowser-quantum.passwordFile =
-    config.sops.secrets."filebrowser/myhost".path;
-}
-```
-
-!!! note "Admin login"
-    Username = hostname, password = value in sops secret. Convention: `<host>@filebrowser`.
 
 ---
 

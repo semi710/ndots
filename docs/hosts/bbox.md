@@ -18,7 +18,7 @@
 - **[Tailscale](../services/tailscale.md)** - mesh VPN
 - **Docker** - system only (for OCI containers)
 
-FileBrowser, Stirling PDF, and naste-server are intentionally not enabled on `bbox`; they stay on `obox`.
+Stirling PDF and naste-server are intentionally not enabled on `bbox`; they stay on `obox`.
 
 ## Modules Imported
 

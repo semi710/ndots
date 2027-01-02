@@ -10,7 +10,6 @@
 
 ## Services
 
-- **FileBrowser Quantum** - serves `/` + user home
 - **Beszel agent** - system + rootless Docker
 - **Tailscale** - mesh VPN
 - **Docker** - system + rootless
@@ -26,7 +25,7 @@ imports = [
 ];
 ```
 
-The `common/workstation.nix` base imports: [default](../modules/nixos.md#basenix-defaultnix), [juspay](../modules/nixos.md#juspay), sops, disko, [beszel](../modules/nixos.md#beszelnix), [tailscale](../modules/nixos.md#tailscalenix), [virtualisation](../modules/nixos.md#virtualisationnix), [filebrowser](../modules/nixos.md#filebrowsernix).
+The `common/workstation.nix` base imports: [default](../modules/nixos.md#basenix-defaultnix), [juspay](../modules/nixos.md#juspay), sops, disko, [beszel](../modules/nixos.md#beszelnix), [tailscale](../modules/nixos.md#tailscalenix), [virtualisation](../modules/nixos.md#virtualisationnix).
 
 ## Nix Remote Builder
 
@@ -48,7 +47,6 @@ Uses `secrets/office.yaml` (office age key):
 
 - `tailscale_auth_key`
 - `beszel/token`
-- `filebrowser/semi`
 - `private-keys/nix_access_token`
 
 ## Files

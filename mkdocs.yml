@@ -33,7 +33,6 @@ nav:
       - Jellyfin: services/jellyfin.md
       - Minecraft: services/minecraft.md
       - Stirling PDF: services/stirling-pdf.md
-      - FileBrowser Quantum: services/filebrowser.md
       - Caddy: services/caddy.md
       - naste: services/naste.md
       - Syncthing: services/syncthing.md
