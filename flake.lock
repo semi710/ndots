@@ -286,11 +286,11 @@
         "treefmt-nix": "treefmt-nix_2"
       },
       "locked": {
-        "lastModified": 1798872453,
-        "narHash": "sha256-XVsghJUxOOQXpTU2VDgIorowsb1YIdl6TZf3xgK15OU=",
+        "lastModified": 1798873946,
+        "narHash": "sha256-qKofnuJlbj2/zS5BfWBoD7F4eermgNKIy7q/Rj/Ck/Y=",
         "owner": "semi710",
         "repo": "drivehost",
-        "rev": "4422398196432038882d27fe006f4d4731fc95de",
+        "rev": "497e4f02d2286cd308e1330770a1f01d4836cbca",
         "type": "github"
       },
       "original": {

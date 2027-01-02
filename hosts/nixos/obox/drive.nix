@@ -42,6 +42,7 @@ in
 
   systemd.services = lib.mkIf mount.enable {
     drivehost = {
+      environment.DRIVEHOST_TRUST_PROXY = "1";
       requires = [ "rclone-mount.service" ];
       after = [ "rclone-mount.service" ];
       partOf = [ "rclone-mount.service" ];
